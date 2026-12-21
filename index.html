@@ -195,6 +195,13 @@ footer p{margin:0 0 8px}
               <option value="dubbel">Lening aangegaan terwijl de oude woning nog eigen woning was</option>
             </select>
           </div>
+          <div class="row dubbelrij"><label>Is de eerste woning nog eigen woning?<span class="hint">Nee: art. 10bis.1 lid 6 vermindert de bestaande schuld</span></label>
+            <div class="toggle" id="eerstenog" role="group">
+              <button type="button" data-v="1" aria-pressed="true">Ja</button>
+              <button type="button" data-v="0" aria-pressed="false">Nee</button>
+            </div>
+          </div>
+          <div class="row dubbelrij"><label for="schuldeerste">Eigenwoningschuld op de eerste woning<span class="hint">Op het moment dat die ophoudt eigen woning te zijn; leeg = gelijk aan de bestaande schuld</span></label><input type="text" id="schuldeerste" inputmode="numeric" value=""></div>
           <div class="row herkomstjaar"><label for="afgelostjaar">Jaar van aflossing oude schuld<span class="hint">Nieuwe schuld uiterlijk in het volgende kalenderjaar; leeg = niet toetsen</span></label><input type="number" id="afgelostjaar" min="2013" max="2027" step="1" value=""></div>
           <div class="row"><label for="bestaand">Eigen bestaande eigenwoningschuld<span class="hint">Restant van de schuld per 31-12-2012 dat wordt meegenomen</span></label><input type="text" id="bestaand" inputmode="numeric" value="200.000"></div>
           <div class="row"><label for="startjaar">Eerste jaar renteaftrek bestaand deel<span class="hint">Voor de 30-jaarstermijn, art. 10bis.10</span></label><input type="number" id="startjaar" min="1996" max="2027" step="1" value="2007"></div>
@@ -468,6 +475,7 @@ footer p{margin:0 0 8px}
           <div class="row" style="min-height:0"><label class="mini">Aftrektermijn restschuld</label><b class="minival" id="out-restschuld">—</b></div>
           <div class="row" style="min-height:0"><label class="mini">Resterende KEW-vrijstelling</label><b class="minival" id="out-vrijstelling">—</b></div>
           <div class="row" style="min-height:0"><label class="mini">Status eigen woning</label><b class="minival" id="out-status">—</b></div>
+          <div class="row" style="min-height:0"><label class="mini">Bestaande schuld bij twee woningen</label><b class="minival" id="out-lid6">—</b></div>
           <div class="row" style="min-height:0"><label class="mini">Gemengde lening na aflossing</label><b class="minival" id="out-gemengd">—</b></div>
         </div>
         <div class="hr"></div>
@@ -525,7 +533,7 @@ footer p{margin:0 0 8px}
   var set = function(id, txt){ document.getElementById(id).textContent = txt; };
   var sel = function(id){ return document.getElementById(id).value; };
 
-  var euroVelden = ['koopsom','obd','notlev','makelaar','verbouw','erfpacht','verkoop','verkoopkosten','ewsoud','hypotheek','fink','bestaand','bestaandpartner','kew','woz','voortzetten','restschuld','huur','vrijmax','vrijbenut','schenking','ewrpartner','verledenbedrag','gl-totaal','gl-bews','gl-aflossing'];
+  var euroVelden = ['koopsom','obd','notlev','makelaar','verbouw','erfpacht','verkoop','verkoopkosten','ewsoud','hypotheek','fink','bestaand','bestaandpartner','kew','woz','voortzetten','restschuld','huur','vrijmax','vrijbenut','schenking','ewrpartner','verledenbedrag','gl-totaal','gl-bews','gl-aflossing','schuldeerste'];
   euroVelden.forEach(function(id){ document.getElementById(id).classList.add('euro'); });
 
   document.addEventListener('input', function(e){
@@ -563,7 +571,7 @@ footer p{margin:0 0 8px}
     var b = e.target.closest('button'); if (b) kiesJaar(+b.dataset.jaar);
   });
 
-  var staat = { ewr:true, partner:true, kan:true, aansluiting:true, capaciteit:false, nieuwschema:false, uitstel:false, fout:false, finkmee:true, familiebank:false, opgegeven:true };
+  var staat = { ewr:true, partner:true, kan:true, aansluiting:true, capaciteit:false, nieuwschema:false, uitstel:false, fout:false, finkmee:true, eerstenog:true, familiebank:false, opgegeven:true };
   function koppelToggle(id, sleutel, klasse){
     var tg = document.getElementById(id);
     tg.addEventListener('click', function(e){
@@ -585,6 +593,7 @@ footer p{margin:0 0 8px}
   koppelToggle('uitstel','uitstel',null);
   koppelToggle('fout','fout',null);
   koppelToggle('finkmee','finkmee',null);
+  koppelToggle('eerstenog','eerstenog',null);
   koppelToggle('familiebank','familiebank',null);
   koppelToggle('opgegeven','opgegeven',null);
 
@@ -996,6 +1005,21 @@ footer p{margin:0 0 8px}
     var overgangVervalt = eigenBestaand > 0 && (herkomst === 'verhuurd' || termijnVerlopen);
     var bestaandIngevoerd = eigenBestaand;
     if (overgangVervalt) eigenBestaand = 0;
+    // Art. 10bis.1 lid 5 en lid 6: twee woningen tegelijk eigen woning
+    Array.prototype.forEach.call(document.querySelectorAll('.row.dubbelrij'), function(r){ r.hidden = herkomst !== 'dubbel'; });
+    var lid5 = 0, lid6Tekst = '—', schuldEerste = 0, bestaandSamen = 0;
+    if (herkomst === 'dubbel' && eigenBestaand > 0) {
+      lid5 = Math.min(eigenBestaand, ews);
+      bestaandSamen = eigenBestaand + lid5;
+      if (staat.eerstenog) {
+        lid6Tekst = 'samen ' + euro(bestaandSamen) + ' (eerste ' + euro(eigenBestaand) + ' + tweede ' + euro(lid5) + ')';
+      } else {
+        schuldEerste = val('schuldeerste') || eigenBestaand;
+        eigenBestaand = Math.min(lid5, Math.max(0, bestaandSamen - schuldEerste));
+        lid6Tekst = euro(bestaandSamen) + ' − ' + euro(schuldEerste) + ' = ' + euro(Math.max(0, bestaandSamen - schuldEerste));
+      }
+    }
+    set('out-lid6', lid6Tekst);
     if (situatie === 'scheiding') eigenBestaand = eigenBestaand * 0.5;
     var partnerRuimte = (staat.partner && (staat.kan || situatie === 'overlijden')) ? val('bestaandpartner') : 0;
     var bestaandRuimte = eigenBestaand + partnerRuimte;
@@ -1167,7 +1191,7 @@ footer p{margin:0 0 8px}
     if (herkomst === 'verhuurd' && overgangVervalt) chips.push(['stop','Geen overgangsrecht: oude schuld niet afgelost']);
     if (termijnVerlopen && overgangVervalt) chips.push(['stop','Overgangsrecht vervallen: termijn oversluiten verstreken']);
     if (herkomst === 'terugkeer' && bestaand > 0) chips.push(['ok','Overgangsrecht herleeft na terugkeer']);
-    if (herkomst === 'dubbel' && bestaand > 0) chips.push(['ok','Overgangsrecht via art. 10bis.1 lid 5']);
+    if (lid5 > 0) chips.push([staat.eerstenog || eigenBestaand >= lid5 ? 'ok' : 'warn', staat.eerstenog ? 'Overgangsrecht via art. 10bis.1 lid 5' : 'Na art. 10bis.1 lid 6: ' + euro(eigenBestaand) + ' bestaand']);
     if (leegMnd > 0) chips.push(['warn', leegMnd + ' mnd leegstand zonder renteaftrek']);
     if (ingekort) chips.push(['warn','Overgangsrecht ingekort tot ' + euro(inkortGrens) + ' (art. 10bis.11)']);
     if (partnerVerlaging > 0) chips.push(['warn','Reserve partner verlaagt met ' + euro(partnerVerlaging)]);
@@ -1246,8 +1270,10 @@ footer p{margin:0 0 8px}
       tekst = 'De oude schuld is in ' + afgelostJaar + ' afgelost. Een nieuwe schuld telt alleen als oversluiten wanneer die uiterlijk in ' + (afgelostJaar + 1) + ' is aangegaan (art. 10bis.1 lid 3). Die termijn is verstreken, dus het overgangsrecht voor ' + euro(bestaandIngevoerd) + ' is vervallen.';
     } else if (herkomst === 'terugkeer' && bestaand > 0) {
       tekst = 'De schuld is tijdens de verhuur niet afgelost. De fictieve vervreemding door verhuur is geen aflossing in de zin van art. 10bis.1 lid 3, zodat het overgangsrecht voor ' + euro(bestaand) + ' herleeft nu de woning weer eigen woning is. De dertigjaarstermijn loopt door.';
-    } else if (herkomst === 'dubbel' && bestaand > 0) {
-      tekst = 'De lening is aangegaan terwijl de oude woning nog eigen woning was. Op grond van art. 10bis.1 lid 5 is de schuld voor de tweede woning bestaande eigenwoningschuld voor zover die de bestaande schuld op de eerste woning niet overtreft: ' + euro(bestaand) + '. Houdt de eerste woning op eigen woning te zijn, dan wordt de bestaande schuld verminderd met de schuld op die woning (lid 6).';
+    } else if (herkomst === 'dubbel' && lid5 > 0 && staat.eerstenog) {
+      tekst = 'De lening is aangegaan terwijl de eerste woning nog eigen woning is. Op grond van art. 10bis.1 lid 5 is de schuld voor de tweede woning bestaande eigenwoningschuld voor zover die de bestaande schuld op de eerste woning niet overtreft: ' + euro(lid5) + '. Samen is er nu ' + euro(bestaandSamen) + ' bestaande schuld. Zodra de eerste woning geen eigen woning meer is, gaat de schuld op die woning daarvan af (lid 6); zet de schakelaar dan op Nee.';
+    } else if (herkomst === 'dubbel' && lid5 > 0) {
+      tekst = 'De eerste woning is geen eigen woning meer. De bestaande schuld van ' + euro(bestaandSamen) + ' (lid 5) wordt verminderd met de eigenwoningschuld op de eerste woning van ' + euro(schuldEerste) + ' (art. 10bis.1 lid 6). Voor de tweede woning blijft ' + euro(bestaand) + ' bestaande eigenwoningschuld over' + (bestaand < lid5 ? '; ' + euro(lid5 - bestaand) + ' valt daardoor onder het nieuwe recht met aflossingseis.' : '.');
     } else if (leegMnd > 0 && !statusVerlopen) {
       tekst = 'De woning stond dit jaar ' + leegMnd + ' maanden leeg zonder voor verkoop bestemd te zijn. Over die maanden is geen rente aftrekbaar (art. 3.111 lid 2). De maximale termijn loopt vanaf het vertrek en eindigt op 31 december ' + statusTot + '; de verloren tijd komt niet terug.';
     } else if (eigenBestaand + partnerRuimte > ews && eigenBestaand > 0) {
