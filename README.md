@@ -8,6 +8,7 @@ Live: https://jeroen-o.github.io/hypotheekrenteaftrektool/
 
 - Eén bestand: `index.html`. Geen build-stap, geen externe API's, geen opslag in de browser.
 - Publicatie via GitHub Pages vanaf de branch `main`.
+- Een casus (invoer, adviseurgegevens en logo) kan als JSON-bestand worden opgeslagen en later weer geladen.
 - Afdrukken en PDF gaan via een nieuw venster (`window.open()`), zodat het ook in een iframe werkt. Word-export is een `.docx` dat in de browser wordt opgebouwd.
 
 ## Bronnen

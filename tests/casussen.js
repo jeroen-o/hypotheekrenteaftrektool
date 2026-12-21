@@ -60,6 +60,15 @@ const casussen = [
   { naam: 'Reserve partner (art. 3.119a lid 4)', schoon: false,
     velden: { ewrpartner: '40000' },
     verwacht: { 'out-ews': '€ 323.816', 'out-box3': '€ 146.184' } },
+  { naam: 'Relatiebreuk (art. 3.111 lid 4): twee jaar',
+    velden: { koopsom: '300000', hypotheek: '200000' }, kies: { woningstatus: 'relatie' }, veldenNa: { statusjaar: '2025' },
+    verwacht: { 'out-ews': '€ 200.000', 'out-status': 'Eigen woning tot en met 2027' } },
+  { naam: 'Half jaar eigen woning: rente naar tijdsgelang',
+    velden: { koopsom: '300000', hypotheek: '200000', rente: '4,00', mndjaar: '6' },
+    bevat: { 'out-box1': 'Af: aftrekbare rente box 1€ -4.000' } },
+  { naam: 'Apart rentepercentage bestaand deel',
+    velden: { koopsom: '300000', hypotheek: '200000', bestaand: '100000', rente: '4,00', rentebestaand: '2,00' },
+    bevat: { 'out-box1': 'Af: aftrekbare rente box 1€ -6.000' } },
   { naam: 'Te koop staande woning, termijn verlopen',
     velden: { koopsom: '300000', hypotheek: '200000' }, kies: { woningstatus: 'tekoop' }, veldenNa: { statusjaar: '2021' },
     verwacht: { 'out-ews': '€ 0', 'out-box3': '€ 200.000', 'out-status': 'Termijn verlopen in 2024' } },
@@ -88,6 +97,10 @@ const casussen = [
     for (const id in c.verwacht) {
       const gevonden = (await p.textContent('#' + id)).trim();
       if (gevonden !== c.verwacht[id]) mis.push(`${id}: verwacht "${c.verwacht[id]}", gevonden "${gevonden}"`);
+    }
+    for (const id in c.bevat || {}) {
+      const gevonden = (await p.textContent('#' + id)).replace(/\s+/g, ' ');
+      if (!gevonden.includes(c.bevat[id])) mis.push(`${id}: "${c.bevat[id]}" niet gevonden in "${gevonden.trim()}"`);
     }
     for (const f of scriptfouten) mis.push('scriptfout: ' + f);
     console.log((mis.length ? 'FOUT  ' : 'ok    ') + c.naam + (mis.length ? '\n        ' + mis.join('\n        ') : ''));
