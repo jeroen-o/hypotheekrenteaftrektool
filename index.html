@@ -19,6 +19,7 @@
   --radius:10px; color-scheme:light;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.5;margin:0}
 .wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
 h1{font-family:var(--font-display);font-weight:400;font-size:34px;line-height:1.15;margin:0 0 6px;color:var(--brand);text-wrap:balance}
@@ -144,6 +145,9 @@ footer p{margin:0 0 8px}
           <div class="row ewr"><label for="verkoopkosten">Verkoopkosten<span class="hint">Makelaar, royement, energielabel</span></label><input type="text" id="verkoopkosten" inputmode="numeric" value="7.500"></div>
           <div class="row ewr"><label for="ewsoud">Eigenwoningschuld direct vóór verkoop</label><input type="text" id="ewsoud" inputmode="numeric" value="248.000"></div>
           <div class="row ewr"><label for="jarengeleden">Jaren sinds vervreemding<span class="hint">Vanaf 3 jaar vervalt de reserve</span></label><input type="number" id="jarengeleden" min="0" max="20" step="1" value="0"></div>
+        </div>
+        <div class="rows" style="margin-top:9px">
+          <div class="row partner"><label for="ewrpartner">Eigenwoningreserve van de partner<span class="hint">Art. 3.119a lid 4 — alleen als jullie eerder samen in de woning woonden waarmee de partner het vervreemdingssaldo behaalde. Is de partner mede-eigenaar van de nieuwe woning: vul het restant in na diens eigen aankoop.</span></label><input type="text" id="ewrpartner" inputmode="numeric" value="0"></div>
         </div>
         <div class="hr"></div>
         <p class="sub" style="margin-bottom:8px">Reserveregister — elke vervreemding kent een eigen vervaldatum van drie jaar. De bestedingen aan de woning worden hierop afgeboekt.</p>
@@ -457,8 +461,8 @@ footer p{margin:0 0 8px}
   <footer>
     <p><strong>Compliance.</strong> Deze rekentool geeft een fiscale indicatie op basis van ingevoerde gegevens en is geen advies in de zin van de Wft en geen fiscaal advies.</p>
     <p><strong>Peildatum.</strong> Tarieven en bedragen zijn op 21 december 2026 gecontroleerd aan de hand van publicaties van de Belastingdienst en de Rijksoverheid. De cijfers voor 2026 zijn definitief. De cijfers voor 2027 zijn voorlopig: het aftrektarief van 38,02% volgt de publicatie van de Rijksoverheid van 16 december 2026 (het wetsvoorstel noemde 38,16%), de forfaitgrens van € 1.360.000 en de Hillen-aftrek van 67,067% volgen het Belastingplan 2027, en voor de kamerverhuurvrijstelling 2027 is het bedrag van 2026 aangehouden omdat het nieuwe bedrag nog niet is gepubliceerd.</p>
-    <p><strong>Wat de tool wel meeneemt:</strong> het eigenwoningforfait en de Hillen-aftrek van het gekozen belastingjaar (art. 3.112 en 3.123a), de begrenzing van de schuld op de kosten van de woning, verminderd met de eigenwoningreserve en een schenking met verhoogde vrijstelling (art. 3.119a lid 2 en 3), meegefinancierde financieringskosten naar rato van het box 1-deel (art. 3.119a lid 2 c) en de aftrek van die kosten (art. 3.120 lid 1 b), het vervreemdingssaldo en het verval van de reserve na drie jaar, ook bij een negatief saldo (art. 3.119aa), de voortzetting van het aflossingsschema (art. 3.119c lid 3 en 3.119d), de herstelregelingen bij een aflossingsachterstand (art. 3.119e), de informatieplicht (art. 3.119g), de restschuldregeling (art. 3.120a), de bestaande eigenwoningschuld met de dertigjaarstermijn en de kan-bepaling voor partners (art. 10bis.1 en 10bis.10), de overgang van het overgangsrecht bij overlijden (art. 10bis.1 lid 7), de termijnen van art. 3.111 lid 2 en 3, het verhoogde forfait bij de uitzendregeling (art. 3.112 lid 5), de verhuurregelingen van art. 3.113 en 3.114, de vrijstelling voor een kapitaalverzekering (art. 10bis.6) en de vrije verdeling tussen partners (art. 2.17).</p>
-    <p><strong>Wat de tool niet meeneemt:</strong> de verlaging van de schuld met de eigenwoningreserve van de partner en de tegemoetkoming daarvoor bij een gezamenlijke schuld (art. 3.119a lid 4 en 10), de beperking bij verkrijging van de woning van de partner (art. 3.119a lid 6 b), schulden aan de partner, de schuld aan een aannemer of projectontwikkelaar (art. 3.119a lid 5), de herberekening wanneer twee woningen tegelijk eigen woning zijn en er één wordt verkocht (art. 3.119f lid 4 en art. 10bis.1 lid 5 en 6), de scheidingsregeling en het verblijf in een verpleeghuis (art. 3.111 lid 4 en 5), de gezamenlijke berekening van de Hillen-aftrek bij partners (art. 3.123a lid 3), het maximum voor afsluitprovisie (art. 3.120 lid 5), de goedkeuringen uit het besluit eigenwoningrente, de herleving van het overgangsrecht na tijdelijke verhuur, en de werkelijke toerekening van het overgangsrecht bij echtscheiding, die van de verdeling en de draagplicht afhangt. De 50% bij echtscheiding is een rekenaanname, geen wettelijk vast percentage. De wet schrijft geen volgorde voor waarin bestedingen op meerdere reserves worden afgeboekt; de tool biedt die als keuze aan. Bij overschrijding van de kamerverhuurvrijstelling en bij een uitkering boven de resterende vrijstelling signaleert de tool het gevolg zonder het door te rekenen; het rentebestanddeel in een kapitaaluitkering wordt niet bepaald. De rente over een restschuld is als aparte aftrekpost opgenomen; de samenloop daarvan met de Hillen-aftrek is niet gemodelleerd. Het maximale aftrektarief bedraagt <span id="tarief-tekst"></span>; wie alleen in de eerste schijf valt, trekt af tegen een lager tarief. Leg de werkelijke schuldsplitsing vast in het klantdossier en gebruik deze uitkomst niet als onderbouwing richting klant of geldverstrekker zonder eigen controle.</p>
+    <p><strong>Wat de tool wel meeneemt:</strong> het eigenwoningforfait en de Hillen-aftrek van het gekozen belastingjaar (art. 3.112 en 3.123a), de begrenzing van de schuld op de kosten van de woning, verminderd met de eigenwoningreserve en een schenking met verhoogde vrijstelling (art. 3.119a lid 2 en 3), de verlaging met de eigenwoningreserve van de partner (art. 3.119a lid 4), meegefinancierde financieringskosten naar rato van het box 1-deel (art. 3.119a lid 2 c) en de aftrek van die kosten (art. 3.120 lid 1 b), het vervreemdingssaldo en het verval van de reserve na drie jaar, ook bij een negatief saldo (art. 3.119aa), de voortzetting van het aflossingsschema (art. 3.119c lid 3 en 3.119d), de herstelregelingen bij een aflossingsachterstand (art. 3.119e), de informatieplicht (art. 3.119g), de restschuldregeling (art. 3.120a), de bestaande eigenwoningschuld met de dertigjaarstermijn en de kan-bepaling voor partners (art. 10bis.1 en 10bis.10), de overgang van het overgangsrecht bij overlijden (art. 10bis.1 lid 7), de termijnen van art. 3.111 lid 2 en 3, het verhoogde forfait bij de uitzendregeling (art. 3.112 lid 5), de verhuurregelingen van art. 3.113 en 3.114, de vrijstelling voor een kapitaalverzekering (art. 10bis.6) en de vrije verdeling tussen partners (art. 2.17).</p>
+    <p><strong>Wat de tool niet meeneemt:</strong> de tegemoetkoming bij een gezamenlijk aangegane schuld (art. 3.119a lid 10), de afname van de reserve bij de partner zelf en de verwerking van de verlaging in een later vervreemdingssaldo (art. 3.119aa lid 1 en lid 2 b), de beperking bij verkrijging van de woning van de partner (art. 3.119a lid 6 b), schulden aan de partner, de schuld aan een aannemer of projectontwikkelaar (art. 3.119a lid 5), de herberekening wanneer twee woningen tegelijk eigen woning zijn en er één wordt verkocht (art. 3.119f lid 4 en art. 10bis.1 lid 5 en 6), de scheidingsregeling en het verblijf in een verpleeghuis (art. 3.111 lid 4 en 5), de gezamenlijke berekening van de Hillen-aftrek bij partners (art. 3.123a lid 3), het maximum voor afsluitprovisie (art. 3.120 lid 5), de goedkeuringen uit het besluit eigenwoningrente, de herleving van het overgangsrecht na tijdelijke verhuur, en de werkelijke toerekening van het overgangsrecht bij echtscheiding, die van de verdeling en de draagplicht afhangt. De 50% bij echtscheiding is een rekenaanname, geen wettelijk vast percentage. De wet schrijft geen volgorde voor waarin bestedingen op meerdere reserves worden afgeboekt; de tool biedt die als keuze aan. Bij overschrijding van de kamerverhuurvrijstelling en bij een uitkering boven de resterende vrijstelling signaleert de tool het gevolg zonder het door te rekenen; het rentebestanddeel in een kapitaaluitkering wordt niet bepaald. De rente over een restschuld is als aparte aftrekpost opgenomen; de samenloop daarvan met de Hillen-aftrek is niet gemodelleerd. Het maximale aftrektarief bedraagt <span id="tarief-tekst"></span>; wie alleen in de eerste schijf valt, trekt af tegen een lager tarief. Leg de werkelijke schuldsplitsing vast in het klantdossier en gebruik deze uitkomst niet als onderbouwing richting klant of geldverstrekker zonder eigen controle.</p>
   </footer>
 </div>
 
@@ -496,7 +500,7 @@ footer p{margin:0 0 8px}
   var set = function(id, txt){ document.getElementById(id).textContent = txt; };
   var sel = function(id){ return document.getElementById(id).value; };
 
-  var euroVelden = ['koopsom','obd','notlev','makelaar','verbouw','erfpacht','verkoop','verkoopkosten','ewsoud','hypotheek','fink','bestaand','bestaandpartner','kew','woz','voortzetten','restschuld','huur','vrijmax','vrijbenut','schenking'];
+  var euroVelden = ['koopsom','obd','notlev','makelaar','verbouw','erfpacht','verkoop','verkoopkosten','ewsoud','hypotheek','fink','bestaand','bestaandpartner','kew','woz','voortzetten','restschuld','huur','vrijmax','vrijbenut','schenking','ewrpartner'];
   euroVelden.forEach(function(id){ document.getElementById(id).classList.add('euro'); });
 
   document.addEventListener('input', function(e){
@@ -945,6 +949,9 @@ footer p{margin:0 0 8px}
     var finkEws = basisLening > 0 ? finkMee * ewsEx / basisLening : 0;
     var maxEws = maxEx + finkEws;
     var ewsBruto = ewsEx + finkEws;
+    // Art. 3.119a lid 4: de eigenwoningreserve van de partner verlaagt de schuld, niet verder dan tot nihil
+    var partnerVerlaging = staat.partner ? Math.min(val('ewrpartner'), ewsBruto) : 0;
+    ewsBruto -= partnerVerlaging;
     var box3 = Math.max(0, hyp - ewsBruto);
 
     var kew = val('kew');
@@ -1084,8 +1091,9 @@ footer p{margin:0 0 8px}
     if (achterstandVerlies > 0) rijen.push(['Af: aflossingsachterstand (art. 3.119e)', -achterstandVerlies, 'minus']);
     if (informatieVerlies > 0) rijen.push(['Af: informatieplicht niet nagekomen (art. 3.119g)', -informatieVerlies, 'minus']);
     if (gediskwalificeerd > 0) rijen.push(['Af: geen aansluiting op aflossingsstand (art. 3.119c lid 3)', -gediskwalificeerd, 'minus']);
+    if (partnerVerlaging > 0) rijen.push(['Af: eigenwoningreserve partner (art. 3.119a lid 4)', -partnerVerlaging, 'minus']);
     if (statusVerlies > 0) rijen.push(['Af: termijn art. 3.111 verlopen', -statusVerlies, 'minus']);
-    var overigBox3 = box3 - gediskwalificeerd - achterstandVerlies - informatieVerlies - statusVerlies;
+    var overigBox3 = box3 - gediskwalificeerd - achterstandVerlies - informatieVerlies - statusVerlies - partnerVerlaging;
     if (overigBox3 > 0) rijen.push(['Af: niet-kwalificerend deel naar box 3', -overigBox3, 'minus']);
     rijen.push(['Eigenwoningschuld box 1', ews, 'total']);
     if (ewrRest > 0) rijen.push(['Resterende eigenwoningreserve', ewrRest, '']);
@@ -1096,6 +1104,7 @@ footer p{margin:0 0 8px}
     var chips = [];
     if (staat.ewr && vervreemdingssaldo > 0 && ewrVervallen) chips.push(['ok','Eigenwoningreserve vervallen na drie jaar']);
     if (ewr > 0) chips.push(['warn','Bijleenregeling verlaagt met ' + euro(ewr)]);
+    if (partnerVerlaging > 0) chips.push(['warn','Reserve partner verlaagt met ' + euro(partnerVerlaging)]);
     if (restschuld) chips.push(['', negVerrekend > 0 ? 'Negatief verkoopsaldo verrekend met reserve: ' + euro(negVerrekend) : 'Negatief verkoopsaldo: geen reserve']);
     if (actief.length > 1) chips.push(['warn', actief.length + ' lopende reserves, eerste verval ' + vervaljaar]);
     if (ewrRest > 0) chips.push(['stop','Reserve blijft staan: ' + euro(ewrRest)]);
@@ -1189,6 +1198,7 @@ footer p{margin:0 0 8px}
       'Eigenwoningreserve: ' + euro(ewr),
       'Resterende eigenwoningreserve: ' + euro(ewrRest) + (ewrRest > 0 ? ', eerste verval ' + vervaljaar : ''),
       'Maximale eigenwoningschuld: ' + euro(maxEws),
+      'Verlaging door eigenwoningreserve partner (art. 3.119a lid 4): ' + euro(partnerVerlaging),
       'Hypotheek: ' + euro(hyp),
       'Aflossing uit KEW, SEW of BEW: ' + euro(kewAflossing),
       'Eigenwoningschuld box 1: ' + euro(ews),
