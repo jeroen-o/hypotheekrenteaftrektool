@@ -187,6 +187,15 @@ footer p{margin:0 0 8px}
         <h2>4 · Overgangsrecht, aflossingsstand en verhuizing</h2>
         <p class="sub">Art. 10bis.1: de bestaande eigenwoningschuld per 31 december 2012 kent geen aflossingseis. Art. 3.119c lid 3, 3.119d en 3.119f: een nieuwe schuld die een oude schuld met aflossingseis vervangt, loopt door op het bedrag en de resterende looptijd van die oude schuld. De rente over het bestaande deel is ten hoogste 30 jaar aftrekbaar (art. 10bis.10).</p>
         <div class="rows">
+          <div class="row"><label for="herkomst">Hoe wordt het overgangsrecht meegenomen?<span class="hint">Art. 10bis.1 lid 3 en lid 5 — alleen een feitelijke aflossing telt als oversluiten</span></label>
+            <select id="herkomst">
+              <option value="afgelost">Oude schuld feitelijk afgelost (verkoop of oversluiten)</option>
+              <option value="terugkeer">Terugkeer in dezelfde woning na verhuur, schuld niet afgelost</option>
+              <option value="verhuurd">Oude woning verhuurd, schuld niet afgelost, lening voor andere woning</option>
+              <option value="dubbel">Lening aangegaan terwijl de oude woning nog eigen woning was</option>
+            </select>
+          </div>
+          <div class="row herkomstjaar"><label for="afgelostjaar">Jaar van aflossing oude schuld<span class="hint">Nieuwe schuld uiterlijk in het volgende kalenderjaar; leeg = niet toetsen</span></label><input type="number" id="afgelostjaar" min="2013" max="2027" step="1" value=""></div>
           <div class="row"><label for="bestaand">Eigen bestaande eigenwoningschuld<span class="hint">Restant van de schuld per 31-12-2012 dat wordt meegenomen</span></label><input type="text" id="bestaand" inputmode="numeric" value="200.000"></div>
           <div class="row"><label for="startjaar">Eerste jaar renteaftrek bestaand deel<span class="hint">Voor de 30-jaarstermijn, art. 10bis.10</span></label><input type="number" id="startjaar" min="1996" max="2027" step="1" value="2007"></div>
           <div class="row"><label for="verledenbedrag">Renteaftrekverleden: schuldbedrag<span class="hint">Art. 3.119a lid 7 — hoogte van eerdere schulden (2001–2012 of bestaande schuld) waarover rente is afgetrokken. Leeg laten als het verleden is vervallen.</span></label><input type="text" id="verledenbedrag" inputmode="numeric" value="0"></div>
@@ -332,6 +341,7 @@ footer p{margin:0 0 8px}
               <option value="uitzend">Uitzendregeling (lid 6)</option>
             </select>
           </div>
+          <div class="row leegstand"><label for="leegmnd">Maanden leegstand zonder verkoopbestemming dit jaar<span class="hint">Art. 3.111 lid 2 — over die maanden geen renteaftrek; de termijn schuift niet op</span></label><input type="number" id="leegmnd" min="0" max="12" step="1" value="0"></div>
           <div class="row statusjaar"><label for="statusjaar">Jaar van vertrek of aankoop<span class="hint">Termijn loopt tot en met dit jaar plus drie</span></label><input type="number" id="statusjaar" min="2015" max="2027" step="1" value="2026"></div>
         </div>
       </section>
@@ -476,8 +486,8 @@ footer p{margin:0 0 8px}
   <footer>
     <p><strong>Compliance.</strong> Deze rekentool geeft een fiscale indicatie op basis van ingevoerde gegevens en is geen advies in de zin van de Wft en geen fiscaal advies.</p>
     <p><strong>Peildatum.</strong> Tarieven en bedragen zijn op 21 december 2026 gecontroleerd aan de hand van publicaties van de Belastingdienst en de Rijksoverheid. De cijfers voor 2026 zijn definitief. De cijfers voor 2027 zijn voorlopig: het aftrektarief van 38,02% volgt de publicatie van de Rijksoverheid van 16 december 2026 (het wetsvoorstel noemde 38,16%), de forfaitgrens van € 1.360.000 en de Hillen-aftrek van 67,067% volgen het Belastingplan 2027, en voor de kamerverhuurvrijstelling 2027 is het bedrag van 2026 aangehouden omdat het nieuwe bedrag nog niet is gepubliceerd.</p>
-    <p><strong>Wat de tool wel meeneemt:</strong> het eigenwoningforfait en de Hillen-aftrek van het gekozen belastingjaar (art. 3.112 en 3.123a), de begrenzing van de schuld op de kosten van de woning, verminderd met de eigenwoningreserve en een schenking met verhoogde vrijstelling (art. 3.119a lid 2 en 3), de verlaging met de eigenwoningreserve van de partner (art. 3.119a lid 4), meegefinancierde financieringskosten naar rato van het box 1-deel (art. 3.119a lid 2 c) en de aftrek van die kosten (art. 3.120 lid 1 b), het vervreemdingssaldo en het verval van de reserve na drie jaar, ook bij een negatief saldo (art. 3.119aa), de voortzetting van het aflossingsschema (art. 3.119c lid 3 en 3.119d), het renteaftrekverleden van eerdere schulden (art. 3.119a lid 6 e en lid 7), de evenredige toerekening van een aflossing op een gemengde lening, de herstelregelingen bij een aflossingsachterstand (art. 3.119e), de informatieplicht (art. 3.119g), de restschuldregeling (art. 3.120a), de bestaande eigenwoningschuld met de dertigjaarstermijn en de kan-bepaling voor partners (art. 10bis.1 en 10bis.10), de overgang van het overgangsrecht bij overlijden (art. 10bis.1 lid 7), de termijnen van art. 3.111 lid 2 en 3, het verhoogde forfait bij de uitzendregeling (art. 3.112 lid 5), de verhuurregelingen van art. 3.113 en 3.114, de vrijstelling voor een kapitaalverzekering (art. 10bis.6) en de inkorting van het overgangsrecht na een vrijgestelde uitkering (art. 10bis.11) en de vrije verdeling tussen partners (art. 2.17).</p>
-    <p><strong>Wat de tool niet meeneemt:</strong> de tegemoetkoming bij een gezamenlijk aangegane schuld (art. 3.119a lid 10), de afname van de reserve bij de partner zelf en de verwerking van de verlaging in een later vervreemdingssaldo (art. 3.119aa lid 1 en lid 2 b), de beperking bij verkrijging van de woning van de partner (art. 3.119a lid 6 b), schulden aan de partner, de schuld aan een aannemer of projectontwikkelaar (art. 3.119a lid 5), de herberekening wanneer twee woningen tegelijk eigen woning zijn en er één wordt verkocht (art. 3.119f lid 4 en art. 10bis.1 lid 5 en 6), de scheidingsregeling en het verblijf in een verpleeghuis (art. 3.111 lid 4 en 5), de gezamenlijke berekening van de Hillen-aftrek bij partners (art. 3.123a lid 3), het maximum voor afsluitprovisie (art. 3.120 lid 5), de goedkeuringen uit het besluit eigenwoningrente, de herleving van het overgangsrecht na tijdelijke verhuur, en de werkelijke toerekening van het overgangsrecht bij echtscheiding, die van de verdeling en de draagplicht afhangt. De 50% bij echtscheiding is een rekenaanname, geen wettelijk vast percentage. De wet schrijft geen volgorde voor waarin bestedingen op meerdere reserves worden afgeboekt; de tool biedt die als keuze aan. Bij overschrijding van de kamerverhuurvrijstelling en bij een uitkering boven de resterende vrijstelling signaleert de tool het gevolg zonder het door te rekenen; het rentebestanddeel in een kapitaaluitkering wordt niet bepaald. De rente over een restschuld is als aparte aftrekpost opgenomen; de samenloop daarvan met de Hillen-aftrek is niet gemodelleerd. Het maximale aftrektarief bedraagt <span id="tarief-tekst"></span>; wie alleen in de eerste schijf valt, trekt af tegen een lager tarief. Leg de werkelijke schuldsplitsing vast in het klantdossier en gebruik deze uitkomst niet als onderbouwing richting klant of geldverstrekker zonder eigen controle.</p>
+    <p><strong>Wat de tool wel meeneemt:</strong> het eigenwoningforfait en de Hillen-aftrek van het gekozen belastingjaar (art. 3.112 en 3.123a), de begrenzing van de schuld op de kosten van de woning, verminderd met de eigenwoningreserve en een schenking met verhoogde vrijstelling (art. 3.119a lid 2 en 3), de verlaging met de eigenwoningreserve van de partner (art. 3.119a lid 4), meegefinancierde financieringskosten naar rato van het box 1-deel (art. 3.119a lid 2 c) en de aftrek van die kosten (art. 3.120 lid 1 b), het vervreemdingssaldo en het verval van de reserve na drie jaar, ook bij een negatief saldo (art. 3.119aa), de voortzetting van het aflossingsschema (art. 3.119c lid 3 en 3.119d), het renteaftrekverleden van eerdere schulden (art. 3.119a lid 6 e en lid 7), de evenredige toerekening van een aflossing op een gemengde lening, de herstelregelingen bij een aflossingsachterstand (art. 3.119e), de informatieplicht (art. 3.119g), de restschuldregeling (art. 3.120a), de bestaande eigenwoningschuld met de dertigjaarstermijn en de kan-bepaling voor partners (art. 10bis.1 en 10bis.10), de herkomst van het overgangsrecht bij aflossing, verhuur, terugkeer en twee gelijktijdige eigen woningen (art. 10bis.1 lid 3 en lid 5), leegstand zonder verkoopbestemming (art. 3.111 lid 2), de overgang van het overgangsrecht bij overlijden (art. 10bis.1 lid 7), de termijnen van art. 3.111 lid 2 en 3, het verhoogde forfait bij de uitzendregeling (art. 3.112 lid 5), de verhuurregelingen van art. 3.113 en 3.114, de vrijstelling voor een kapitaalverzekering (art. 10bis.6) en de inkorting van het overgangsrecht na een vrijgestelde uitkering (art. 10bis.11) en de vrije verdeling tussen partners (art. 2.17).</p>
+    <p><strong>Wat de tool niet meeneemt:</strong> de tegemoetkoming bij een gezamenlijk aangegane schuld (art. 3.119a lid 10), de afname van de reserve bij de partner zelf en de verwerking van de verlaging in een later vervreemdingssaldo (art. 3.119aa lid 1 en lid 2 b), de beperking bij verkrijging van de woning van de partner (art. 3.119a lid 6 b), schulden aan de partner, de schuld aan een aannemer of projectontwikkelaar (art. 3.119a lid 5), de herberekening wanneer twee woningen tegelijk eigen woning zijn en er één wordt verkocht (art. 3.119f lid 4 en art. 10bis.1 lid 5 en 6), de scheidingsregeling en het verblijf in een verpleeghuis (art. 3.111 lid 4 en 5), de gezamenlijke berekening van de Hillen-aftrek bij partners (art. 3.123a lid 3), het maximum voor afsluitprovisie (art. 3.120 lid 5), de goedkeuringen uit het besluit eigenwoningrente, en de werkelijke toerekening van het overgangsrecht bij echtscheiding, die van de verdeling en de draagplicht afhangt. De 50% bij echtscheiding is een rekenaanname, geen wettelijk vast percentage. De wet schrijft geen volgorde voor waarin bestedingen op meerdere reserves worden afgeboekt; de tool biedt die als keuze aan. Bij overschrijding van de kamerverhuurvrijstelling en bij een uitkering boven de resterende vrijstelling signaleert de tool het gevolg zonder het door te rekenen; het rentebestanddeel in een kapitaaluitkering wordt niet bepaald. De rente over een restschuld is als aparte aftrekpost opgenomen; de samenloop daarvan met de Hillen-aftrek is niet gemodelleerd. Het maximale aftrektarief bedraagt <span id="tarief-tekst"></span>; wie alleen in de eerste schijf valt, trekt af tegen een lager tarief. Leg de werkelijke schuldsplitsing vast in het klantdossier en gebruik deze uitkomst niet als onderbouwing richting klant of geldverstrekker zonder eigen controle.</p>
   </footer>
 </div>
 
@@ -589,6 +599,8 @@ footer p{margin:0 0 8px}
     document.getElementById('startjaar').value = 2013;
     document.getElementById('aflosstand').value = 0;
     document.getElementById('verledenmnd').value = 0;
+    document.getElementById('leegmnd').value = 0;
+    document.getElementById('afgelostjaar').value = '';
     Array.prototype.forEach.call(document.querySelectorAll('#res-lijst .res-row'), function(r){ r.remove(); });
     reken();
   });
@@ -976,6 +988,14 @@ footer p{margin:0 0 8px}
     var ews = ewsBruto - kewAflossing;
 
     var eigenBestaand = val('bestaand');
+    // Art. 10bis.1 lid 3 en lid 5: herkomst van het overgangsrecht
+    var herkomst = sel('herkomst');
+    var afgelostJaar = parseInt(document.getElementById('afgelostjaar').value, 10) || 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.row.herkomstjaar'), function(r){ r.hidden = herkomst !== 'afgelost'; });
+    var termijnVerlopen = herkomst === 'afgelost' && afgelostJaar > 0 && JAAR > afgelostJaar + 1;
+    var overgangVervalt = eigenBestaand > 0 && (herkomst === 'verhuurd' || termijnVerlopen);
+    var bestaandIngevoerd = eigenBestaand;
+    if (overgangVervalt) eigenBestaand = 0;
     if (situatie === 'scheiding') eigenBestaand = eigenBestaand * 0.5;
     var partnerRuimte = (staat.partner && (staat.kan || situatie === 'overlijden')) ? val('bestaandpartner') : 0;
     var bestaandRuimte = eigenBestaand + partnerRuimte;
@@ -1043,6 +1063,8 @@ footer p{margin:0 0 8px}
     var statusTot = statusJaar + 3;
     var statusVerlopen = tijdelijk && JAAR > statusTot;
     Array.prototype.forEach.call(document.querySelectorAll('.row.statusjaar'), function(r){ r.hidden = !tijdelijk; });
+    Array.prototype.forEach.call(document.querySelectorAll('.row.leegstand'), function(r){ r.hidden = woningstatus !== 'tekoop'; });
+    var leegMnd = woningstatus === 'tekoop' ? Math.min(12, Math.max(0, parseInt(document.getElementById('leegmnd').value, 10) || 0)) : 0;
     set('out-status', woningstatus === 'regulier' ? 'Bewoonde eigen woning'
       : woningstatus === 'uitzend' ? 'Uitzendregeling'
       : statusVerlopen ? 'Termijn verlopen in ' + statusTot
@@ -1073,7 +1095,7 @@ footer p{margin:0 0 8px}
     set('out-termijn', bestaand > 0 ? (restJaren === 0 ? 'Verstreken' : restJaren + ' jaar (tot ' + (startjaar + 30) + ')') : '—');
 
     var aftrekbaarDeel = restJaren === 0 ? nieuw : ews;
-    var rentelast = aftrekbaarDeel * rente / 100;
+    var rentelast = aftrekbaarDeel * rente / 100 * (12 - leegMnd) / 12;
     var ewfAandeel = parseFloat(sel('ewfaandeel')) / 100;
     var forfaitGeldt = (woningstatus === 'regulier' || woningstatus === 'uitzend') && !statusVerlopen;
     var ewf = forfaitGeldt ? (woningstatus === 'uitzend' ? forfaitUitzend(val('woz')) : forfait(val('woz'))) * ewfAandeel : 0;
@@ -1142,6 +1164,11 @@ footer p{margin:0 0 8px}
     if (ewr > 0) chips.push(['warn','Bijleenregeling verlaagt met ' + euro(ewr)]);
     if (verledenDeel > 0) chips.push(['warn','Renteverleden: ' + euro(verledenDeel) + ' nog ' + verledenRest + ' mnd aftrek']);
     if (verledenVerlies > 0) chips.push(['stop','Looptijd verstreken: ' + euro(verledenVerlies) + ' naar box 3']);
+    if (herkomst === 'verhuurd' && overgangVervalt) chips.push(['stop','Geen overgangsrecht: oude schuld niet afgelost']);
+    if (termijnVerlopen && overgangVervalt) chips.push(['stop','Overgangsrecht vervallen: termijn oversluiten verstreken']);
+    if (herkomst === 'terugkeer' && bestaand > 0) chips.push(['ok','Overgangsrecht herleeft na terugkeer']);
+    if (herkomst === 'dubbel' && bestaand > 0) chips.push(['ok','Overgangsrecht via art. 10bis.1 lid 5']);
+    if (leegMnd > 0) chips.push(['warn', leegMnd + ' mnd leegstand zonder renteaftrek']);
     if (ingekort) chips.push(['warn','Overgangsrecht ingekort tot ' + euro(inkortGrens) + ' (art. 10bis.11)']);
     if (partnerVerlaging > 0) chips.push(['warn','Reserve partner verlaagt met ' + euro(partnerVerlaging)]);
     if (restschuld) chips.push(['', negVerrekend > 0 ? 'Negatief verkoopsaldo verrekend met reserve: ' + euro(negVerrekend) : 'Negatief verkoopsaldo: geen reserve']);
@@ -1213,6 +1240,16 @@ footer p{margin:0 0 8px}
     var tekst;
     if (hyp <= 0) {
       tekst = 'Vul het hypotheekbedrag in om de splitsing te zien.';
+    } else if (herkomst === 'verhuurd' && overgangVervalt) {
+      tekst = 'De oude woning is verhuurd en de schuld daarop is niet feitelijk afgelost. Verhuur leidt tot een fictieve vervreemding, maar dat is geen aflossing als bedoeld in art. 10bis.1 lid 3. Voor de lening op de andere woning geldt daarom geen overgangsrecht: ' + euro(Math.min(bestaandIngevoerd, ews)) + ' valt onder het nieuwe recht met aflossingseis. Was de lening aangegaan toen de oude woning nog eigen woning was, dan had art. 10bis.1 lid 5 het overgangsrecht wel behouden.';
+    } else if (termijnVerlopen && overgangVervalt) {
+      tekst = 'De oude schuld is in ' + afgelostJaar + ' afgelost. Een nieuwe schuld telt alleen als oversluiten wanneer die uiterlijk in ' + (afgelostJaar + 1) + ' is aangegaan (art. 10bis.1 lid 3). Die termijn is verstreken, dus het overgangsrecht voor ' + euro(bestaandIngevoerd) + ' is vervallen.';
+    } else if (herkomst === 'terugkeer' && bestaand > 0) {
+      tekst = 'De schuld is tijdens de verhuur niet afgelost. De fictieve vervreemding door verhuur is geen aflossing in de zin van art. 10bis.1 lid 3, zodat het overgangsrecht voor ' + euro(bestaand) + ' herleeft nu de woning weer eigen woning is. De dertigjaarstermijn loopt door.';
+    } else if (herkomst === 'dubbel' && bestaand > 0) {
+      tekst = 'De lening is aangegaan terwijl de oude woning nog eigen woning was. Op grond van art. 10bis.1 lid 5 is de schuld voor de tweede woning bestaande eigenwoningschuld voor zover die de bestaande schuld op de eerste woning niet overtreft: ' + euro(bestaand) + '. Houdt de eerste woning op eigen woning te zijn, dan wordt de bestaande schuld verminderd met de schuld op die woning (lid 6).';
+    } else if (leegMnd > 0 && !statusVerlopen) {
+      tekst = 'De woning stond dit jaar ' + leegMnd + ' maanden leeg zonder voor verkoop bestemd te zijn. Over die maanden is geen rente aftrekbaar (art. 3.111 lid 2). De maximale termijn loopt vanaf het vertrek en eindigt op 31 december ' + statusTot + '; de verloren tijd komt niet terug.';
     } else if (eigenBestaand + partnerRuimte > ews && eigenBestaand > 0) {
       tekst = 'De beschikbare ruimte onder het overgangsrecht (' + euro(eigenBestaand + partnerRuimte) + ') is groter dan de eigenwoningschuld. Het meerdere gaat verloren tenzij het binnen het kalenderjaar opnieuw wordt benut.';
     } else if (dubbeleVerlaging) {
