@@ -224,7 +224,7 @@ footer p{margin:0 0 8px}
 
       <section class="card">
         <h2>8 · Eigenwoningforfait en Hillen</h2>
-        <p class="sub">Art. 3.112 en 3.123a. Het forfait 2026 bedraagt 0,35% van de WOZ-waarde tussen € 75.000 en € 1.350.000; daarboven € 4.725 plus 2,35% van het meerdere. De Hillen-aftrek bedraagt in 2026 71,867% van het verschil.</p>
+        <p class="sub">Art. 3.112 en 3.123a. Het forfait 2026 bedraagt 0,35% van de WOZ-waarde tussen € 75.000 en € 1.350.000; daarboven € 4.725 plus 2,35% van het meerdere. De Hillen-aftrek bedraagt in 2026 71,867% van het verschil. Bij de uitzendregeling geldt het verhoogde forfait van 0,55%.</p>
         <div class="rows">
           <div class="row"><label for="woz">WOZ-waarde</label><input type="text" id="woz" inputmode="numeric" value="455.000"></div>
         </div>
@@ -281,7 +281,7 @@ footer p{margin:0 0 8px}
 
       <section class="card">
         <h2>12 · Status van de woning</h2>
-        <p class="sub">Art. 3.111. Een voormalige woning die te koop staat en een toekomstige woning blijven eigen woning gedurende het jaar van vertrek of aankoop plus de drie daaropvolgende jaren. Over die woning is geen eigenwoningforfait verschuldigd, de rente blijft aftrekbaar. Bij de uitzendregeling geldt het forfait wel.</p>
+        <p class="sub">Art. 3.111. Een voormalige woning die te koop staat en een toekomstige woning blijven eigen woning gedurende het jaar van vertrek of aankoop plus de drie daaropvolgende jaren. Over die woning is geen eigenwoningforfait verschuldigd, de rente blijft aftrekbaar. Bij de uitzendregeling geldt een verhoogd forfait van 0,55% van de WOZ-waarde tot € 1.350.000; daarboven € 7.425 plus 2,35% van het meerdere.</p>
         <div class="rows">
           <div class="row"><label for="woningstatus">Situatie</label>
             <select id="woningstatus">
@@ -399,15 +399,16 @@ footer p{margin:0 0 8px}
 
   <footer>
     <p><strong>Compliance.</strong> Deze rekentool geeft een fiscale indicatie op basis van ingevoerde gegevens en is geen advies in de zin van de Wft en geen fiscaal advies.</p>
+    <p><strong>Peildatum.</strong> Tarieven en bedragen gelden voor belastingjaar 2026 en zijn op 21 december 2026 gecontroleerd aan de hand van publicaties van de Belastingdienst en de Rijksoverheid.</p>
     <p><strong>Wat de tool wel meeneemt:</strong> eigenwoningforfait 2026, de Hillen-aftrek van 71,867%, de aflossingsstand van art. 3.119d als verkorting van de aflossingstermijn, de verhuisregeling van art. 3.119f, de hersteltermijnen bij een aflossingsachterstand van art. 3.119e, de informatieplicht van art. 3.119g, de restschuldregeling van art. 3.120a, de kan-bepaling voor partners, de termijnen van art. 3.111, de verhuurregelingen van art. 3.113 en 3.114, de resterende vrijstelling van art. 3.118 en 3.122, en de vrije verdeling van art. 2.17, en een forfaitaire verdeling bij echtscheiding en overlijden.</p>
-    <p><strong>Wat de tool niet meeneemt:</strong> de toerekening van gezamenlijke inkomensbestanddelen tussen partners, de goedkeuringen uit het besluit eigenwoningrente, het woningbegrip bij leegstand en te koop staande woningen van art. 3.111 lid 2 en 3, de herleving van het overgangsrecht na tijdelijke verhuur, de toerekening van de reserve bij boedelmenging en de wettelijke volgorde waarin bestedingen op meerdere reserves worden afgeboekt, die de tool als keuze aanbiedt, en de werkelijke toerekening van het overgangsrecht bij echtscheiding en overlijden, die van de verdeling en de draagplicht afhangt. De forfaitaire 50% bij echtscheiding is een rekenaanname, geen wettelijk vast percentage. Bij overschrijding van de kamerverhuurvrijstelling en bij een uitkering boven de resterende vrijstelling signaleert de tool het gevolg zonder het door te rekenen; het rentebestanddeel in een kapitaaluitkering wordt niet bepaald. De rente over een restschuld is als aparte aftrekpost opgenomen; de samenloop daarvan met de Hillen-aftrek is niet gemodelleerd. Het maximale aftrektarief bedraagt in 2026 35,75%. Leg de werkelijke schuldsplitsing vast in het klantdossier en gebruik deze uitkomst niet als onderbouwing richting klant of geldverstrekker zonder eigen controle.</p>
+    <p><strong>Wat de tool niet meeneemt:</strong> de toerekening van gezamenlijke inkomensbestanddelen tussen partners, de goedkeuringen uit het besluit eigenwoningrente, het woningbegrip bij leegstand en te koop staande woningen van art. 3.111 lid 2 en 3, de herleving van het overgangsrecht na tijdelijke verhuur, de toerekening van de reserve bij boedelmenging en de wettelijke volgorde waarin bestedingen op meerdere reserves worden afgeboekt, die de tool als keuze aanbiedt, en de werkelijke toerekening van het overgangsrecht bij echtscheiding en overlijden, die van de verdeling en de draagplicht afhangt. De forfaitaire 50% bij echtscheiding is een rekenaanname, geen wettelijk vast percentage. Bij overschrijding van de kamerverhuurvrijstelling en bij een uitkering boven de resterende vrijstelling signaleert de tool het gevolg zonder het door te rekenen; het rentebestanddeel in een kapitaaluitkering wordt niet bepaald. De rente over een restschuld is als aparte aftrekpost opgenomen; de samenloop daarvan met de Hillen-aftrek is niet gemodelleerd. Het maximale aftrektarief bedraagt in 2026 37,56%. Leg de werkelijke schuldsplitsing vast in het klantdossier en gebruik deze uitkomst niet als onderbouwing richting klant of geldverstrekker zonder eigen controle.</p>
   </footer>
 </div>
 
 <script>
 (function(){
   var HILLEN = 0.71867;
-  var TARIEF = 0.3575;
+  var TARIEF = 0.3756;
   var JAAR = 2026;
 
   var euro = function(n){ return '€ ' + Math.round(n).toLocaleString('nl-NL'); };
@@ -518,6 +519,12 @@ footer p{margin:0 0 8px}
     if (woz <= 75000) return woz * 0.0025;
     if (woz <= 1350000) return woz * 0.0035;
     return 4725 + (woz - 1350000) * 0.0235;
+  }
+
+  // Art. 3.112 lid 5: verhoogd forfait bij de uitzendregeling van art. 3.111 lid 6
+  function forfaitUitzend(woz){
+    if (woz <= 1350000) return woz * 0.0055;
+    return 7425 + (woz - 1350000) * 0.0235;
   }
 
   function reken(){
@@ -678,7 +685,7 @@ footer p{margin:0 0 8px}
     var rentelast = aftrekbaarDeel * rente / 100;
     var ewfAandeel = parseFloat(sel('ewfaandeel')) / 100;
     var forfaitGeldt = (woningstatus === 'regulier' || woningstatus === 'uitzend') && !statusVerlopen;
-    var ewf = forfaitGeldt ? forfait(val('woz')) * ewfAandeel : 0;
+    var ewf = forfaitGeldt ? (woningstatus === 'uitzend' ? forfaitUitzend(val('woz')) : forfait(val('woz'))) * ewfAandeel : 0;
 
     // Art. 3.113 en 3.114: verhuur
     var verhuurtype = sel('verhuurtype');
@@ -782,7 +789,7 @@ footer p{margin:0 0 8px}
 
     saldo = (saldo - restRente) * (pctToedeling / 100);
     set('out-tarief', saldo < 0
-      ? 'Indicatief voordeel tegen het maximale aftrektarief van 35,75%: ' + euro(Math.abs(saldo) * TARIEF) + ' per jaar.'
+      ? 'Indicatief voordeel tegen het maximale aftrektarief van 37,56%: ' + euro(Math.abs(saldo) * TARIEF) + ' per jaar.'
       : 'Het saldo is positief; er is per saldo geen aftrekpost. Bijtelling tegen het schijftarief.');
 
     var alert = document.getElementById('out-alert');
