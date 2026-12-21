@@ -381,6 +381,17 @@ footer p{margin:0 0 8px}
         <div class="afgeleid" id="verdeel-effect" style="margin-top:12px"></div>
       </section>
 
+      <section class="card">
+        <h2>16 · Aflossen op een gemengde lening</h2>
+        <p class="sub">Eén lening kan fiscaal deels bestaande eigenwoningschuld en deels nieuwe eigenwoningschuld zijn. Een extra aflossing wordt naar evenredigheid aan beide delen toegerekend; er is geen keuze. Het bestaande deel kan herleven als uiterlijk in het volgende kalenderjaar opnieuw een schuld voor de eigen woning wordt aangegaan (art. 10bis.1 lid 3). Deze berekening staat los van de kaarten hierboven.</p>
+        <div class="rows">
+          <div class="row"><label for="gl-totaal">Restant van de lening vóór aflossing</label><input type="text" id="gl-totaal" inputmode="numeric" value="0"></div>
+          <div class="row"><label for="gl-bews">Waarvan bestaande eigenwoningschuld<span class="hint">Deel onder het overgangsrecht</span></label><input type="text" id="gl-bews" inputmode="numeric" value="0"></div>
+          <div class="row"><label for="gl-aflossing">Extra aflossing</label><input type="text" id="gl-aflossing" inputmode="numeric" value="0"></div>
+        </div>
+        <div class="afgeleid" id="gl-uit" style="margin-top:12px">Vul de lening en de aflossing in.</div>
+      </section>
+
       <section class="card adviseur">
         <h2>Adviseur — gegevens voor afdruk, PDF en Word</h2>
         <p class="sub">Verschijnt bovenaan het afgedrukte of opgeslagen document. De gegevens worden niet opgeslagen en verdwijnen bij het sluiten of verversen van de pagina.</p>
@@ -447,6 +458,7 @@ footer p{margin:0 0 8px}
           <div class="row" style="min-height:0"><label class="mini">Aftrektermijn restschuld</label><b class="minival" id="out-restschuld">—</b></div>
           <div class="row" style="min-height:0"><label class="mini">Resterende KEW-vrijstelling</label><b class="minival" id="out-vrijstelling">—</b></div>
           <div class="row" style="min-height:0"><label class="mini">Status eigen woning</label><b class="minival" id="out-status">—</b></div>
+          <div class="row" style="min-height:0"><label class="mini">Gemengde lening na aflossing</label><b class="minival" id="out-gemengd">—</b></div>
         </div>
         <div class="hr"></div>
         <div class="alert" id="out-alert">Vul de gegevens in.</div>
@@ -464,7 +476,7 @@ footer p{margin:0 0 8px}
   <footer>
     <p><strong>Compliance.</strong> Deze rekentool geeft een fiscale indicatie op basis van ingevoerde gegevens en is geen advies in de zin van de Wft en geen fiscaal advies.</p>
     <p><strong>Peildatum.</strong> Tarieven en bedragen zijn op 21 december 2026 gecontroleerd aan de hand van publicaties van de Belastingdienst en de Rijksoverheid. De cijfers voor 2026 zijn definitief. De cijfers voor 2027 zijn voorlopig: het aftrektarief van 38,02% volgt de publicatie van de Rijksoverheid van 16 december 2026 (het wetsvoorstel noemde 38,16%), de forfaitgrens van € 1.360.000 en de Hillen-aftrek van 67,067% volgen het Belastingplan 2027, en voor de kamerverhuurvrijstelling 2027 is het bedrag van 2026 aangehouden omdat het nieuwe bedrag nog niet is gepubliceerd.</p>
-    <p><strong>Wat de tool wel meeneemt:</strong> het eigenwoningforfait en de Hillen-aftrek van het gekozen belastingjaar (art. 3.112 en 3.123a), de begrenzing van de schuld op de kosten van de woning, verminderd met de eigenwoningreserve en een schenking met verhoogde vrijstelling (art. 3.119a lid 2 en 3), de verlaging met de eigenwoningreserve van de partner (art. 3.119a lid 4), meegefinancierde financieringskosten naar rato van het box 1-deel (art. 3.119a lid 2 c) en de aftrek van die kosten (art. 3.120 lid 1 b), het vervreemdingssaldo en het verval van de reserve na drie jaar, ook bij een negatief saldo (art. 3.119aa), de voortzetting van het aflossingsschema (art. 3.119c lid 3 en 3.119d), het renteaftrekverleden van eerdere schulden (art. 3.119a lid 6 e en lid 7), de herstelregelingen bij een aflossingsachterstand (art. 3.119e), de informatieplicht (art. 3.119g), de restschuldregeling (art. 3.120a), de bestaande eigenwoningschuld met de dertigjaarstermijn en de kan-bepaling voor partners (art. 10bis.1 en 10bis.10), de overgang van het overgangsrecht bij overlijden (art. 10bis.1 lid 7), de termijnen van art. 3.111 lid 2 en 3, het verhoogde forfait bij de uitzendregeling (art. 3.112 lid 5), de verhuurregelingen van art. 3.113 en 3.114, de vrijstelling voor een kapitaalverzekering (art. 10bis.6) en de inkorting van het overgangsrecht na een vrijgestelde uitkering (art. 10bis.11) en de vrije verdeling tussen partners (art. 2.17).</p>
+    <p><strong>Wat de tool wel meeneemt:</strong> het eigenwoningforfait en de Hillen-aftrek van het gekozen belastingjaar (art. 3.112 en 3.123a), de begrenzing van de schuld op de kosten van de woning, verminderd met de eigenwoningreserve en een schenking met verhoogde vrijstelling (art. 3.119a lid 2 en 3), de verlaging met de eigenwoningreserve van de partner (art. 3.119a lid 4), meegefinancierde financieringskosten naar rato van het box 1-deel (art. 3.119a lid 2 c) en de aftrek van die kosten (art. 3.120 lid 1 b), het vervreemdingssaldo en het verval van de reserve na drie jaar, ook bij een negatief saldo (art. 3.119aa), de voortzetting van het aflossingsschema (art. 3.119c lid 3 en 3.119d), het renteaftrekverleden van eerdere schulden (art. 3.119a lid 6 e en lid 7), de evenredige toerekening van een aflossing op een gemengde lening, de herstelregelingen bij een aflossingsachterstand (art. 3.119e), de informatieplicht (art. 3.119g), de restschuldregeling (art. 3.120a), de bestaande eigenwoningschuld met de dertigjaarstermijn en de kan-bepaling voor partners (art. 10bis.1 en 10bis.10), de overgang van het overgangsrecht bij overlijden (art. 10bis.1 lid 7), de termijnen van art. 3.111 lid 2 en 3, het verhoogde forfait bij de uitzendregeling (art. 3.112 lid 5), de verhuurregelingen van art. 3.113 en 3.114, de vrijstelling voor een kapitaalverzekering (art. 10bis.6) en de inkorting van het overgangsrecht na een vrijgestelde uitkering (art. 10bis.11) en de vrije verdeling tussen partners (art. 2.17).</p>
     <p><strong>Wat de tool niet meeneemt:</strong> de tegemoetkoming bij een gezamenlijk aangegane schuld (art. 3.119a lid 10), de afname van de reserve bij de partner zelf en de verwerking van de verlaging in een later vervreemdingssaldo (art. 3.119aa lid 1 en lid 2 b), de beperking bij verkrijging van de woning van de partner (art. 3.119a lid 6 b), schulden aan de partner, de schuld aan een aannemer of projectontwikkelaar (art. 3.119a lid 5), de herberekening wanneer twee woningen tegelijk eigen woning zijn en er één wordt verkocht (art. 3.119f lid 4 en art. 10bis.1 lid 5 en 6), de scheidingsregeling en het verblijf in een verpleeghuis (art. 3.111 lid 4 en 5), de gezamenlijke berekening van de Hillen-aftrek bij partners (art. 3.123a lid 3), het maximum voor afsluitprovisie (art. 3.120 lid 5), de goedkeuringen uit het besluit eigenwoningrente, de herleving van het overgangsrecht na tijdelijke verhuur, en de werkelijke toerekening van het overgangsrecht bij echtscheiding, die van de verdeling en de draagplicht afhangt. De 50% bij echtscheiding is een rekenaanname, geen wettelijk vast percentage. De wet schrijft geen volgorde voor waarin bestedingen op meerdere reserves worden afgeboekt; de tool biedt die als keuze aan. Bij overschrijding van de kamerverhuurvrijstelling en bij een uitkering boven de resterende vrijstelling signaleert de tool het gevolg zonder het door te rekenen; het rentebestanddeel in een kapitaaluitkering wordt niet bepaald. De rente over een restschuld is als aparte aftrekpost opgenomen; de samenloop daarvan met de Hillen-aftrek is niet gemodelleerd. Het maximale aftrektarief bedraagt <span id="tarief-tekst"></span>; wie alleen in de eerste schijf valt, trekt af tegen een lager tarief. Leg de werkelijke schuldsplitsing vast in het klantdossier en gebruik deze uitkomst niet als onderbouwing richting klant of geldverstrekker zonder eigen controle.</p>
   </footer>
 </div>
@@ -503,7 +515,7 @@ footer p{margin:0 0 8px}
   var set = function(id, txt){ document.getElementById(id).textContent = txt; };
   var sel = function(id){ return document.getElementById(id).value; };
 
-  var euroVelden = ['koopsom','obd','notlev','makelaar','verbouw','erfpacht','verkoop','verkoopkosten','ewsoud','hypotheek','fink','bestaand','bestaandpartner','kew','woz','voortzetten','restschuld','huur','vrijmax','vrijbenut','schenking','ewrpartner','verledenbedrag'];
+  var euroVelden = ['koopsom','obd','notlev','makelaar','verbouw','erfpacht','verkoop','verkoopkosten','ewsoud','hypotheek','fink','bestaand','bestaandpartner','kew','woz','voortzetten','restschuld','huur','vrijmax','vrijbenut','schenking','ewrpartner','verledenbedrag','gl-totaal','gl-bews','gl-aflossing'];
   euroVelden.forEach(function(id){ document.getElementById(id).classList.add('euro'); });
 
   document.addEventListener('input', function(e){
@@ -1182,6 +1194,21 @@ footer p{margin:0 0 8px}
       ? 'Indicatief voordeel tegen het maximale aftrektarief van ' + pct(TARIEF,2) + (P.voorlopig ? ' (voorlopig)' : '') + ': ' + euro(Math.abs(saldo) * TARIEF) + ' per jaar.'
       : 'Het saldo is positief; er is per saldo geen aftrekpost. Bijtelling tegen het schijftarief.');
 
+    // Gemengde lening: aflossing naar evenredigheid over bestaand en nieuw deel
+    var glTotaal = val('gl-totaal'), glBews = Math.min(val('gl-bews'), glTotaal), glAf = Math.min(val('gl-aflossing'), glTotaal);
+    var glTekst = '';
+    if (glTotaal > 0 && glAf > 0) {
+      var glBewsAf = glAf * glBews / glTotaal, glNieuwAf = glAf - glBewsAf;
+      var glBewsNa = glBews - glBewsAf, glNieuwNa = (glTotaal - glBews) - glNieuwAf;
+      document.getElementById('gl-uit').innerHTML = 'Toegerekend aan bestaand deel <b>' + euro(glBewsAf) + '</b> en aan nieuw deel <b>' + euro(glNieuwAf) + '</b>. Na aflossing: lening <b>' + euro(glTotaal - glAf) +
+        '</b>, waarvan bestaand <b>' + euro(glBewsNa) + '</b> en nieuw <b>' + euro(glNieuwNa) + '</b>.' + (glBewsAf > 0 ? ' Herleving van het bestaande deel is mogelijk tot <b>' + euro(glBewsAf) + '</b>, uiterlijk in ' + (JAAR + 1) + '.' : '');
+      set('out-gemengd', 'bestaand ' + euro(glBewsNa) + ' · nieuw ' + euro(glNieuwNa));
+      glTekst = 'Gemengde lening na aflossing van ' + euro(glAf) + ': bestaand ' + euro(glBewsNa) + ', nieuw ' + euro(glNieuwNa);
+    } else {
+      set('gl-uit', 'Vul de lening en de aflossing in.');
+      set('out-gemengd', '—');
+    }
+
     var alert = document.getElementById('out-alert');
     var tekst;
     if (hyp <= 0) {
@@ -1246,8 +1273,9 @@ footer p{margin:0 0 8px}
       'Rente restschuld (art. 3.120a): ' + euro(restRente),
       'Bijtelling verhuur: ' + euro(bijtelling),
       'Saldo inkomsten eigen woning (na toedeling ' + sel('toedeling') + '%): ' + euro(saldo),
+      glTekst,
       'Indicatie, geen advies in de zin van de Wft en geen fiscaal advies.'
-    ].join('\n');
+    ].filter(function(r){ return r !== ''; }).join('\n');
   }
 
   voegReserveToe('', JAAR - 2);
