@@ -189,6 +189,8 @@ footer p{margin:0 0 8px}
         <div class="rows">
           <div class="row"><label for="bestaand">Eigen bestaande eigenwoningschuld<span class="hint">Restant van de schuld per 31-12-2012 dat wordt meegenomen</span></label><input type="text" id="bestaand" inputmode="numeric" value="200.000"></div>
           <div class="row"><label for="startjaar">Eerste jaar renteaftrek bestaand deel<span class="hint">Voor de 30-jaarstermijn, art. 10bis.10</span></label><input type="number" id="startjaar" min="1996" max="2027" step="1" value="2007"></div>
+          <div class="row"><label for="verledenbedrag">Renteaftrekverleden: schuldbedrag<span class="hint">Art. 3.119a lid 7 — hoogte van eerdere schulden (2001–2012 of bestaande schuld) waarover rente is afgetrokken. Leeg laten als het verleden is vervallen.</span></label><input type="text" id="verledenbedrag" inputmode="numeric" value="0"></div>
+          <div class="row"><label for="verledenmnd">Renteaftrekverleden: verstreken maanden<span class="hint">Telt mee voor de 360 maanden van het nieuwe deel</span></label><input type="number" id="verledenmnd" min="0" max="360" step="1" value="0"></div>
           <div class="row"><label for="aflosstand">Verstreken aflossingsmaanden<span class="hint">Aflossingsstand art. 3.119d en voortzetting art. 3.119c lid 3</span></label><input type="number" id="aflosstand" min="0" max="359" step="1" value="60"></div>
           <div class="row"><label for="voortzetten">Voort te zetten oude eigenwoningschuld<span class="hint">Deel waarop de aflossingsverplichting van de oude woning rust</span></label><input type="text" id="voortzetten" inputmode="numeric" value="0"></div>
           <div class="row"><label>Sluit de nieuwe schuld aan op stand en looptijd?<span class="hint">Art. 3.119c lid 3 — zo niet, dan valt dat deel in box 3</span></label>
@@ -438,6 +440,7 @@ footer p{margin:0 0 8px}
         <div class="rows" style="gap:7px">
           <div class="row" style="min-height:0"><label class="mini">Minimale maandaflossing nieuw deel</label><b class="minival" id="out-annuiteit">—</b></div>
           <div class="row" style="min-height:0"><label class="mini">Voortgezet deel (art. 3.119c lid 3)</label><b class="minival" id="out-voortgezet">—</b></div>
+          <div class="row" style="min-height:0"><label class="mini">Renteaftrekverleden nieuw deel</label><b class="minival" id="out-verleden">—</b></div>
           <div class="row" style="min-height:0"><label class="mini">Aflossingstermijn nieuw deel</label><b class="minival" id="out-looptijd">—</b></div>
           <div class="row" style="min-height:0"><label class="mini">Resterende aftrektermijn bestaand deel</label><b class="minival" id="out-termijn">—</b></div>
           <div class="row" style="min-height:0"><label class="mini">Resterende eigenwoningreserve</label><b class="minival" id="out-ewrrest">—</b></div>
@@ -461,7 +464,7 @@ footer p{margin:0 0 8px}
   <footer>
     <p><strong>Compliance.</strong> Deze rekentool geeft een fiscale indicatie op basis van ingevoerde gegevens en is geen advies in de zin van de Wft en geen fiscaal advies.</p>
     <p><strong>Peildatum.</strong> Tarieven en bedragen zijn op 21 december 2026 gecontroleerd aan de hand van publicaties van de Belastingdienst en de Rijksoverheid. De cijfers voor 2026 zijn definitief. De cijfers voor 2027 zijn voorlopig: het aftrektarief van 38,02% volgt de publicatie van de Rijksoverheid van 16 december 2026 (het wetsvoorstel noemde 38,16%), de forfaitgrens van € 1.360.000 en de Hillen-aftrek van 67,067% volgen het Belastingplan 2027, en voor de kamerverhuurvrijstelling 2027 is het bedrag van 2026 aangehouden omdat het nieuwe bedrag nog niet is gepubliceerd.</p>
-    <p><strong>Wat de tool wel meeneemt:</strong> het eigenwoningforfait en de Hillen-aftrek van het gekozen belastingjaar (art. 3.112 en 3.123a), de begrenzing van de schuld op de kosten van de woning, verminderd met de eigenwoningreserve en een schenking met verhoogde vrijstelling (art. 3.119a lid 2 en 3), de verlaging met de eigenwoningreserve van de partner (art. 3.119a lid 4), meegefinancierde financieringskosten naar rato van het box 1-deel (art. 3.119a lid 2 c) en de aftrek van die kosten (art. 3.120 lid 1 b), het vervreemdingssaldo en het verval van de reserve na drie jaar, ook bij een negatief saldo (art. 3.119aa), de voortzetting van het aflossingsschema (art. 3.119c lid 3 en 3.119d), de herstelregelingen bij een aflossingsachterstand (art. 3.119e), de informatieplicht (art. 3.119g), de restschuldregeling (art. 3.120a), de bestaande eigenwoningschuld met de dertigjaarstermijn en de kan-bepaling voor partners (art. 10bis.1 en 10bis.10), de overgang van het overgangsrecht bij overlijden (art. 10bis.1 lid 7), de termijnen van art. 3.111 lid 2 en 3, het verhoogde forfait bij de uitzendregeling (art. 3.112 lid 5), de verhuurregelingen van art. 3.113 en 3.114, de vrijstelling voor een kapitaalverzekering (art. 10bis.6) en de inkorting van het overgangsrecht na een vrijgestelde uitkering (art. 10bis.11) en de vrije verdeling tussen partners (art. 2.17).</p>
+    <p><strong>Wat de tool wel meeneemt:</strong> het eigenwoningforfait en de Hillen-aftrek van het gekozen belastingjaar (art. 3.112 en 3.123a), de begrenzing van de schuld op de kosten van de woning, verminderd met de eigenwoningreserve en een schenking met verhoogde vrijstelling (art. 3.119a lid 2 en 3), de verlaging met de eigenwoningreserve van de partner (art. 3.119a lid 4), meegefinancierde financieringskosten naar rato van het box 1-deel (art. 3.119a lid 2 c) en de aftrek van die kosten (art. 3.120 lid 1 b), het vervreemdingssaldo en het verval van de reserve na drie jaar, ook bij een negatief saldo (art. 3.119aa), de voortzetting van het aflossingsschema (art. 3.119c lid 3 en 3.119d), het renteaftrekverleden van eerdere schulden (art. 3.119a lid 6 e en lid 7), de herstelregelingen bij een aflossingsachterstand (art. 3.119e), de informatieplicht (art. 3.119g), de restschuldregeling (art. 3.120a), de bestaande eigenwoningschuld met de dertigjaarstermijn en de kan-bepaling voor partners (art. 10bis.1 en 10bis.10), de overgang van het overgangsrecht bij overlijden (art. 10bis.1 lid 7), de termijnen van art. 3.111 lid 2 en 3, het verhoogde forfait bij de uitzendregeling (art. 3.112 lid 5), de verhuurregelingen van art. 3.113 en 3.114, de vrijstelling voor een kapitaalverzekering (art. 10bis.6) en de inkorting van het overgangsrecht na een vrijgestelde uitkering (art. 10bis.11) en de vrije verdeling tussen partners (art. 2.17).</p>
     <p><strong>Wat de tool niet meeneemt:</strong> de tegemoetkoming bij een gezamenlijk aangegane schuld (art. 3.119a lid 10), de afname van de reserve bij de partner zelf en de verwerking van de verlaging in een later vervreemdingssaldo (art. 3.119aa lid 1 en lid 2 b), de beperking bij verkrijging van de woning van de partner (art. 3.119a lid 6 b), schulden aan de partner, de schuld aan een aannemer of projectontwikkelaar (art. 3.119a lid 5), de herberekening wanneer twee woningen tegelijk eigen woning zijn en er één wordt verkocht (art. 3.119f lid 4 en art. 10bis.1 lid 5 en 6), de scheidingsregeling en het verblijf in een verpleeghuis (art. 3.111 lid 4 en 5), de gezamenlijke berekening van de Hillen-aftrek bij partners (art. 3.123a lid 3), het maximum voor afsluitprovisie (art. 3.120 lid 5), de goedkeuringen uit het besluit eigenwoningrente, de herleving van het overgangsrecht na tijdelijke verhuur, en de werkelijke toerekening van het overgangsrecht bij echtscheiding, die van de verdeling en de draagplicht afhangt. De 50% bij echtscheiding is een rekenaanname, geen wettelijk vast percentage. De wet schrijft geen volgorde voor waarin bestedingen op meerdere reserves worden afgeboekt; de tool biedt die als keuze aan. Bij overschrijding van de kamerverhuurvrijstelling en bij een uitkering boven de resterende vrijstelling signaleert de tool het gevolg zonder het door te rekenen; het rentebestanddeel in een kapitaaluitkering wordt niet bepaald. De rente over een restschuld is als aparte aftrekpost opgenomen; de samenloop daarvan met de Hillen-aftrek is niet gemodelleerd. Het maximale aftrektarief bedraagt <span id="tarief-tekst"></span>; wie alleen in de eerste schijf valt, trekt af tegen een lager tarief. Leg de werkelijke schuldsplitsing vast in het klantdossier en gebruik deze uitkomst niet als onderbouwing richting klant of geldverstrekker zonder eigen controle.</p>
   </footer>
 </div>
@@ -500,7 +503,7 @@ footer p{margin:0 0 8px}
   var set = function(id, txt){ document.getElementById(id).textContent = txt; };
   var sel = function(id){ return document.getElementById(id).value; };
 
-  var euroVelden = ['koopsom','obd','notlev','makelaar','verbouw','erfpacht','verkoop','verkoopkosten','ewsoud','hypotheek','fink','bestaand','bestaandpartner','kew','woz','voortzetten','restschuld','huur','vrijmax','vrijbenut','schenking','ewrpartner'];
+  var euroVelden = ['koopsom','obd','notlev','makelaar','verbouw','erfpacht','verkoop','verkoopkosten','ewsoud','hypotheek','fink','bestaand','bestaandpartner','kew','woz','voortzetten','restschuld','huur','vrijmax','vrijbenut','schenking','ewrpartner','verledenbedrag'];
   euroVelden.forEach(function(id){ document.getElementById(id).classList.add('euro'); });
 
   document.addEventListener('input', function(e){
@@ -573,6 +576,7 @@ footer p{margin:0 0 8px}
     document.getElementById('jarengeleden').value = 0;
     document.getElementById('startjaar').value = 2013;
     document.getElementById('aflosstand').value = 0;
+    document.getElementById('verledenmnd').value = 0;
     Array.prototype.forEach.call(document.querySelectorAll('#res-lijst .res-row'), function(r){ r.remove(); });
     reken();
   });
@@ -1005,6 +1009,21 @@ footer p{margin:0 0 8px}
       }
     }
 
+    // Art. 3.119a lid 6 e en lid 7: de verstreken looptijd van eerdere schulden telt mee voor de 360 maanden
+    var verledenMnd = Math.min(360, Math.max(0, parseInt(document.getElementById('verledenmnd').value, 10) || 0));
+    var verledenDeel = verledenMnd > 0 ? Math.min(Math.max(0, val('verledenbedrag') - bestaand), nieuw) : 0;
+    var verledenRest = 360 - verledenMnd;
+    var verledenVerlies = 0;
+    if (verledenDeel > 0 && verledenRest <= 0) {
+      verledenVerlies = verledenDeel;
+      nieuw -= verledenDeel; ews -= verledenDeel; box3 += verledenDeel;
+      voortgezet = Math.min(voortgezet, nieuw);
+      verledenDeel = 0;
+    }
+    var verledenTot = JAAR + Math.floor(verledenRest / 12);
+    set('out-verleden', verledenVerlies > 0 ? euro(verledenVerlies) + ' · looptijd verstreken'
+      : verledenDeel > 0 ? euro(verledenDeel) + ' · nog ' + verledenRest + ' mnd aftrek' : '—');
+
     // Art. 3.111: termijn voor een te koop staande of toekomstige woning
     var woningstatus = sel('woningstatus');
     var tijdelijk = woningstatus === 'tekoop' || woningstatus === 'toekomstig';
@@ -1095,9 +1114,10 @@ footer p{margin:0 0 8px}
     if (achterstandVerlies > 0) rijen.push(['Af: aflossingsachterstand (art. 3.119e)', -achterstandVerlies, 'minus']);
     if (informatieVerlies > 0) rijen.push(['Af: informatieplicht niet nagekomen (art. 3.119g)', -informatieVerlies, 'minus']);
     if (gediskwalificeerd > 0) rijen.push(['Af: geen aansluiting op aflossingsstand (art. 3.119c lid 3)', -gediskwalificeerd, 'minus']);
+    if (verledenVerlies > 0) rijen.push(['Af: maximale looptijd verstreken (art. 3.119a lid 6 e)', -verledenVerlies, 'minus']);
     if (partnerVerlaging > 0) rijen.push(['Af: eigenwoningreserve partner (art. 3.119a lid 4)', -partnerVerlaging, 'minus']);
     if (statusVerlies > 0) rijen.push(['Af: termijn art. 3.111 verlopen', -statusVerlies, 'minus']);
-    var overigBox3 = box3 - gediskwalificeerd - achterstandVerlies - informatieVerlies - statusVerlies - partnerVerlaging;
+    var overigBox3 = box3 - gediskwalificeerd - achterstandVerlies - informatieVerlies - statusVerlies - partnerVerlaging - verledenVerlies;
     if (overigBox3 > 0) rijen.push(['Af: niet-kwalificerend deel naar box 3', -overigBox3, 'minus']);
     rijen.push(['Eigenwoningschuld box 1', ews, 'total']);
     if (ewrRest > 0) rijen.push(['Resterende eigenwoningreserve', ewrRest, '']);
@@ -1108,6 +1128,8 @@ footer p{margin:0 0 8px}
     var chips = [];
     if (staat.ewr && vervreemdingssaldo > 0 && ewrVervallen) chips.push(['ok','Eigenwoningreserve vervallen na drie jaar']);
     if (ewr > 0) chips.push(['warn','Bijleenregeling verlaagt met ' + euro(ewr)]);
+    if (verledenDeel > 0) chips.push(['warn','Renteverleden: ' + euro(verledenDeel) + ' nog ' + verledenRest + ' mnd aftrek']);
+    if (verledenVerlies > 0) chips.push(['stop','Looptijd verstreken: ' + euro(verledenVerlies) + ' naar box 3']);
     if (ingekort) chips.push(['warn','Overgangsrecht ingekort tot ' + euro(inkortGrens) + ' (art. 10bis.11)']);
     if (partnerVerlaging > 0) chips.push(['warn','Reserve partner verlaagt met ' + euro(partnerVerlaging)]);
     if (restschuld) chips.push(['', negVerrekend > 0 ? 'Negatief verkoopsaldo verrekend met reserve: ' + euro(negVerrekend) : 'Negatief verkoopsaldo: geen reserve']);
@@ -1182,6 +1204,10 @@ footer p{margin:0 0 8px}
       tekst = achterJaren <= 1
         ? 'De achterstand moet uiterlijk op 31 december van het volgende kalenderjaar zijn ingelopen. Keert een achterstand elke drie à vier jaar terug, dan is die niet incidenteel en vervalt deze mogelijkheid.'
         : 'De achterstand bestaat langer dan een jaar. De schuld blijft alleen eigenwoningschuld zolang de betalingsproblemen zijn aangetoond, de geldverstrekker instemt en per 1 januari een nieuw ten minste annuïtair schema geldt waarmee de achterstand binnen de resterende looptijd wordt ingelopen.';
+    } else if (verledenVerlies > 0) {
+      tekst = 'Over eerdere schulden is al 360 maanden rente afgetrokken. Daardoor behoort ' + euro(verledenVerlies) + ' van de nieuwe schuld niet tot de eigenwoningschuld (art. 3.119a lid 6 e en lid 7) en valt dat deel in box 3.';
+    } else if (verledenDeel > 0) {
+      tekst = 'Door het renteaftrekverleden is de rente over ' + euro(verledenDeel) + ' van het nieuwe deel nog ' + verledenRest + ' maanden aftrekbaar, tot ongeveer ' + verledenTot + ' (art. 3.119a lid 7). Daarna valt dat deel in box 3. De aflossingseis blijft gebaseerd op ten hoogste 360 maanden.' + (nieuw - verledenDeel > 0 ? ' Over de overige ' + euro(nieuw - verledenDeel) + ' geldt de volledige termijn van 360 maanden.' : '');
     } else if (ewrRest > 0) {
       tekst = 'De eigenwoningreserve is groter dan wat aan de woning is besteed. Er blijft ' + euro(ewrRest) + ' aan reserve staan, waarvan het eerste deel vervalt in ' + vervaljaar + '; die verlaagt de eigenwoningschuld bij een volgende aankoop of verbouwing, ook als die met eigen middelen wordt betaald.';
     } else if (gediskwalificeerd > 0) {
@@ -1210,6 +1236,7 @@ footer p{margin:0 0 8px}
       '  waarvan bestaand (art. 10bis.1): ' + euro(bestaand),
       '  waarvan nieuw (art. 3.119c): ' + euro(nieuw),
       'Schuld box 3: ' + euro(box3),
+      'Renteaftrekverleden nieuw deel (art. 3.119a lid 7): ' + (verledenDeel > 0 ? euro(verledenDeel) + ', nog ' + verledenRest + ' maanden aftrek' : verledenVerlies > 0 ? euro(verledenVerlies) + ' naar box 3' : 'n.v.t.'),
       'Voortgezet deel (art. 3.119c lid 3): ' + (voortgezet > 0 ? euro(voortgezet) + ' in ' + maanden + ' maanden' : 'n.v.t.'),
       'Minimale maandaflossing nieuw deel: ' + (nieuw > 0 ? euro2(ann) : 'n.v.t.'),
       'Eigenwoningforfait: ' + euro(ewf),
