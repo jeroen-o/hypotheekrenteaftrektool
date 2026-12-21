@@ -91,6 +91,11 @@ footer p{margin:0 0 8px}
 .jaarkeuze{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;font-size:14px;font-weight:600;color:var(--brand)}
 .jaarkeuze .toggle{width:170px}
 .jaarkeuze .mini{font-weight:400}
+.adviseur .row{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}
+.adviseur input[type=text]{text-align:left}
+.adviseur input[type=file]{width:100%;font:inherit;font-size:13px;color:var(--muted)}
+.logo-voorbeeld{display:flex;align-items:center;gap:10px;margin-top:10px}
+.logo-voorbeeld img{max-height:48px;max-width:180px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px}
 </style>
 </head>
 <body>
@@ -350,6 +355,25 @@ footer p{margin:0 0 8px}
         </div>
         <div class="afgeleid" id="verdeel-effect" style="margin-top:12px"></div>
       </section>
+
+      <section class="card adviseur">
+        <h2>Adviseur — gegevens voor afdruk, PDF en Word</h2>
+        <p class="sub">Verschijnt bovenaan het afgedrukte of opgeslagen document. De gegevens worden niet opgeslagen en verdwijnen bij het sluiten of verversen van de pagina.</p>
+        <div class="rows">
+          <div class="row"><label for="adv-naam">Naam</label><input type="text" id="adv-naam" autocomplete="name"></div>
+          <div class="row"><label for="adv-adres">Adres</label><input type="text" id="adv-adres" autocomplete="street-address"></div>
+          <div class="row"><label for="adv-plaats">Postcode en plaats</label><input type="text" id="adv-plaats"></div>
+          <div class="row"><label for="adv-mail">E-mail</label><input type="text" id="adv-mail" inputmode="email" autocomplete="email"></div>
+          <div class="row"><label for="adv-url">Website</label><input type="text" id="adv-url" inputmode="url" autocomplete="url"></div>
+          <div class="row"><label for="adv-tel">Telefoonnummer</label><input type="text" id="adv-tel" inputmode="tel" autocomplete="tel"></div>
+          <div class="row"><label for="adv-logo">Logo<span class="hint">PNG of JPG, maximaal 1 MB</span></label><input type="file" id="adv-logo" accept="image/png,image/jpeg"></div>
+        </div>
+        <div class="logo-voorbeeld" id="logo-voorbeeld" hidden>
+          <img id="logo-img" alt="Logo van de adviseur">
+          <button class="btn" type="button" id="logo-weg">Logo verwijderen</button>
+        </div>
+        <p class="mini" id="logo-melding" style="margin:8px 0 0"></p>
+      </section>
     </div>
 
     <div class="panel">
@@ -402,6 +426,9 @@ footer p{margin:0 0 8px}
         <div class="alert" id="out-alert">Vul de gegevens in.</div>
         <div class="actions">
           <button class="btn primary" type="button" id="copy">Samenvatting kopiëren</button>
+          <button class="btn" type="button" id="print">Afdrukken</button>
+          <button class="btn" type="button" id="pdf">Opslaan als PDF</button>
+          <button class="btn" type="button" id="word">Opslaan als Word</button>
           <button class="btn" type="button" id="leeg">Velden leegmaken</button>
         </div>
       </section>
@@ -513,7 +540,7 @@ footer p{margin:0 0 8px}
   });
 
   document.getElementById('leeg').addEventListener('click', function(){
-    Array.prototype.forEach.call(document.querySelectorAll('input[type=text]'), function(i){ i.value = ''; });
+    Array.prototype.forEach.call(document.querySelectorAll('input[type=text]'), function(i){ if (!i.closest('.adviseur')) i.value = ''; });
     document.getElementById('rente').value = '4,00';
     document.getElementById('jarengeleden').value = 0;
     document.getElementById('startjaar').value = 2013;
@@ -538,6 +565,252 @@ footer p{margin:0 0 8px}
     var r = document.createRange(); r.selectNodeContents(a);
     var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
   }
+
+  // Afdrukken in een nieuw venster: window.print() werkt niet in een iframe (Google Sites)
+  var esc = function(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
+  var tekstVan = function(id){ return document.getElementById(id).textContent.trim(); };
+  function labelTekst(label){
+    var k = label.cloneNode(true);
+    Array.prototype.forEach.call(k.querySelectorAll('.hint'), function(h){ h.remove(); });
+    return k.textContent.trim();
+  }
+  var DISCLAIMER = 'Deze berekening geeft een fiscale indicatie op basis van ingevoerde gegevens en is geen advies in de zin van de Wft en geen fiscaal advies. Leg de werkelijke schuldsplitsing vast in het klantdossier en gebruik deze uitkomst niet als onderbouwing richting klant of geldverstrekker zonder eigen controle.';
+  function invoerGroepen(){
+    var groepen = [];
+    Array.prototype.forEach.call(document.querySelectorAll('.col > section.card:not(.adviseur)'), function(kaart){
+      var rijen = [];
+      Array.prototype.forEach.call(kaart.querySelectorAll('.row'), function(rij){
+        if (rij.hidden) return;
+        var label = rij.querySelector('label'); if (!label) return;
+        var waarde = '';
+        var tg = rij.querySelector('.toggle'), sl = rij.querySelector('select'), inp = rij.querySelector('input');
+        if (tg) { var aan = tg.querySelector('button[aria-pressed=true]'); waarde = aan ? aan.textContent : ''; }
+        else if (sl) { waarde = sl.options[sl.selectedIndex].textContent; }
+        else if (inp) { waarde = inp.value === '' ? '—' : (inp.classList.contains('euro') ? '€ ' + inp.value : inp.value); }
+        rijen.push([labelTekst(label), waarde, '']);
+      });
+      Array.prototype.forEach.call(kaart.querySelectorAll('.res-row'), function(rij){
+        var bedrag = rij.querySelector('.res-bedrag').value;
+        if (bedrag) rijen.push(['Reserve uit eerdere vervreemding (' + rij.querySelector('.res-jaar').value + ')', '€ ' + bedrag, '']);
+      });
+      if (rijen.length) groepen.push({ titel: kaart.querySelector('h2').textContent, rijen: rijen });
+    });
+    return groepen;
+  }
+  function invoerRijen(){
+    return invoerGroepen().map(function(g){
+      return '<h3>' + esc(g.titel) + '</h3><table>' + g.rijen.map(function(r){ return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>';
+    }).join('');
+  }
+  function tabelRijen(id){
+    return Array.prototype.map.call(document.querySelectorAll('#' + id + ' tr'), function(tr){
+      return '<tr class="' + tr.className + '"><td>' + esc(tr.cells[0].textContent) + '</td><td>' + esc(tr.cells[1].textContent) + '</td></tr>';
+    }).join('');
+  }
+  // Logo van de adviseur: alleen in het geheugen, geen opslag
+  var logo = null;
+  document.getElementById('adv-logo').addEventListener('change', function(){
+    var f = this.files && this.files[0], veld = this;
+    set('logo-melding', '');
+    if (!f) return;
+    if (!/^image\/(png|jpeg)$/.test(f.type)) { set('logo-melding', 'Kies een PNG- of JPG-bestand.'); veld.value = ''; return; }
+    if (f.size > 1048576) { set('logo-melding', 'Het logo is groter dan 1 MB. Kies een kleiner bestand.'); veld.value = ''; return; }
+    var lezer = new FileReader();
+    lezer.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var f2 = Math.min(1, 64 / img.naturalHeight, 220 / img.naturalWidth);
+        logo = { data: lezer.result, type: f.type, b: Math.round(img.naturalWidth * f2), h: Math.round(img.naturalHeight * f2) };
+        document.getElementById('logo-img').src = logo.data;
+        document.getElementById('logo-voorbeeld').hidden = false;
+      };
+      img.onerror = function(){ set('logo-melding', 'Dit bestand kan niet als afbeelding worden gelezen.'); veld.value = ''; };
+      img.src = lezer.result;
+    };
+    lezer.readAsDataURL(f);
+  });
+  document.getElementById('logo-weg').addEventListener('click', function(){
+    logo = null;
+    document.getElementById('adv-logo').value = '';
+    document.getElementById('logo-voorbeeld').hidden = true;
+  });
+  function adviseurKop(logoSrc){
+    var v = function(id){ return document.getElementById(id).value.trim(); };
+    var regels = [];
+    if (v('adv-naam')) regels.push('<b>' + esc(v('adv-naam')) + '</b>');
+    ['adv-adres','adv-plaats','adv-tel','adv-mail','adv-url'].forEach(function(id){ if (v(id)) regels.push(esc(v(id))); });
+    if (!regels.length && !logo) return '';
+    return '<table class="kop"><tr><td class="kop-logo">' +
+      (logo ? '<img src="' + logoSrc + '" width="' + logo.b + '" height="' + logo.h + '" alt="Logo">' : '') +
+      '</td><td class="kop-adv">' + regels.join('<br>') + '</td></tr></table>';
+  }
+
+  function printDocument(opties){
+    opties = opties || {};
+    var nu = new Date().toLocaleDateString('nl-NL', { day:'numeric', month:'long', year:'numeric' });
+    var toets = Array.prototype.map.call(document.querySelectorAll('.panel .rows .row'), function(r){
+      return '<tr><td>' + esc(r.querySelector('label').textContent) + '</td><td>' + esc(r.querySelector('b').textContent) + '</td></tr>';
+    }).join('');
+    var chips = Array.prototype.map.call(document.querySelectorAll('#out-chips .chip'), function(c){ return '<li>' + esc(c.textContent) + '</li>'; }).join('');
+    return '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Eigenwoningschuld — berekening ' + JAAR + '</title><style>' +
+      '@page{size:A4;margin:16mm}body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;font-size:10.5pt;line-height:1.4;color:#222;margin:0}' +
+      'h1{font-size:18pt;color:#003057;margin:0 0 2pt;font-weight:600}h2{font-size:11pt;color:#003057;border-bottom:2px solid #E5A138;padding-bottom:2pt;margin:16pt 0 6pt;text-transform:uppercase;letter-spacing:.06em}' +
+      'h3{font-size:9.5pt;color:#003057;margin:10pt 0 2pt;break-after:avoid}.meta{color:#555;font-size:9.5pt;margin:0}' +
+      'table{width:100%;border-collapse:collapse;break-inside:avoid}td{padding:3pt 0;border-bottom:1px solid #D6E0E7;vertical-align:top}td:last-child{text-align:right;white-space:nowrap;padding-left:10pt;font-variant-numeric:tabular-nums}' +
+      'tr.total td{font-weight:700;border-top:1.5pt solid #003057;border-bottom:0}tr.minus td{color:#555}' +
+      '.kern{border:1.5pt solid #003057;border-radius:4pt;padding:8pt 10pt;margin-top:10pt}.kern .groot{font-size:20pt;font-weight:700;color:#003057}' +
+      'table.kop{margin-bottom:12pt;border-bottom:2px solid #003057}table.kop td{border:0;padding:0 0 8pt;vertical-align:middle}td.kop-logo{text-align:left!important;padding-left:0!important}td.kop-adv{text-align:right;font-size:9.5pt;line-height:1.35;white-space:normal!important}' +
+      '.hint{background:#FFF4DC;border:1px solid #E5A138;border-radius:4pt;padding:8pt 10pt;margin-bottom:12pt;font-size:10pt}@media print{.hint{display:none}}' +
+      '.melding{border-left:3pt solid #E5A138;background:#F4F7F9;padding:6pt 8pt;margin-top:8pt}ul{margin:6pt 0 0;padding-left:14pt}.voet{margin-top:16pt;font-size:8.5pt;color:#555;border-top:1px solid #D6E0E7;padding-top:6pt}' +
+      '</style></head><body>' +
+      (opties.hint ? '<div class="hint">' + esc(opties.hint) + '</div>' : '') +
+      adviseurKop(opties.logoSrc || (logo ? logo.data : '')) +
+      '<h1>Eigenwoningschuld — indicatieve berekening</h1>' +
+      '<p class="meta">Belastingjaar ' + JAAR + (P.voorlopig ? ' (voorlopige cijfers)' : '') + ' · afgedrukt op ' + esc(nu) + '</p>' +
+      '<div class="kern"><div>Eigenwoningschuld box 1</div><div class="groot">' + esc(tekstVan('out-ews')) + '</div><div class="meta">' + esc(tekstVan('out-ews-note')) + '</div>' +
+      '<table style="margin-top:6pt"><tr><td>Bestaande eigenwoningschuld (art. 10bis.1, geen aflossingseis)</td><td>' + esc(tekstVan('out-bestaand')) + '</td></tr>' +
+      '<tr><td>Nieuwe eigenwoningschuld (art. 3.119c, annuïtair of lineair)</td><td>' + esc(tekstVan('out-nieuw')) + '</td></tr>' +
+      '<tr><td>Schuld box 3 (geen renteaftrek)</td><td>' + esc(tekstVan('out-box3')) + '</td></tr></table></div>' +
+      '<div class="melding">' + esc(tekstVan('out-alert')) + '</div>' +
+      '<h2>Opbouw</h2><table>' + tabelRijen('out-tabel') + '</table>' + (chips ? '<ul>' + chips + '</ul>' : '') +
+      '<h2>Saldo inkomsten eigen woning</h2><table>' + tabelRijen('out-box1') + '</table><p class="meta" style="margin-top:4pt">' + esc(tekstVan('out-tarief')) + '</p>' +
+      '<h2>Toetsing</h2><table>' + toets + '</table>' +
+      '<h2>Ingevoerde gegevens</h2>' + invoerRijen() +
+      '<p class="voet">' + esc(DISCLAIMER) +
+      (P.voorlopig ? ' De cijfers voor ' + JAAR + ' zijn voorlopig.' : '') + '</p>' +
+      '</body></html>';
+  }
+  function openAfdruk(opties){
+    var w = window.open('', '_blank');
+    if (!w) {
+      document.getElementById('out-alert').textContent = 'Het afdrukvenster is geblokkeerd. Sta pop-ups voor deze pagina toe en klik opnieuw.';
+      return;
+    }
+    w.document.open();
+    w.document.write(printDocument(opties));
+    w.document.close();
+    w.focus();
+    setTimeout(function(){ w.print(); }, 350);
+  }
+  document.getElementById('print').addEventListener('click', function(){ openAfdruk(); });
+  document.getElementById('pdf').addEventListener('click', function(){
+    openAfdruk({ hint: 'Opslaan als PDF: kies in het afdrukvenster bij Bestemming of Printer de optie "Opslaan als pdf" en klik op Opslaan.' });
+  });
+
+  // Word: echt .docx-bestand (zip zonder compressie), zonder externe bibliotheek
+  var xesc = function(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
+  function wRun(t, o){
+    o = o || {};
+    return '<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>' + (o.b ? '<w:b/>' : '') +
+      '<w:color w:val="' + (o.kleur || '222222') + '"/><w:sz w:val="' + (o.sz || 21) + '"/></w:rPr><w:t xml:space="preserve">' + xesc(t) + '</w:t></w:r>';
+  }
+  function wPar(inhoud, o){
+    o = o || {};
+    return '<w:p><w:pPr>' + (o.houd ? '<w:keepNext/>' : '') + (o.rand ? '<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="2" w:color="E5A138"/></w:pBdr>' : '') +
+      (o.arcering ? '<w:pBdr><w:left w:val="single" w:sz="24" w:space="6" w:color="E5A138"/></w:pBdr><w:shd w:val="clear" w:color="auto" w:fill="F4F7F9"/>' : '') +
+      '<w:spacing w:before="' + (o.voor || 0) + '" w:after="' + (o.na === undefined ? 60 : o.na) + '"/>' +
+      (o.rechts ? '<w:jc w:val="right"/>' : '') + '</w:pPr>' + inhoud + '</w:p>';
+  }
+  function wCel(inhoud, breedte, o){
+    o = o || {};
+    return '<w:tc><w:tcPr><w:tcW w:w="' + breedte + '" w:type="dxa"/><w:tcBorders>' +
+      (o.boven ? '<w:top w:val="single" w:sz="12" w:space="0" w:color="003057"/>' : '') +
+      (o.geenlijn ? '' : '<w:bottom w:val="single" w:sz="4" w:space="0" w:color="D6E0E7"/>') +
+      '</w:tcBorders><w:vAlign w:val="' + (o.midden ? 'center' : 'top') + '"/></w:tcPr>' + inhoud + '</w:tc>';
+  }
+  function wTabel(rijen){
+    if (!rijen.length) return '';
+    return '<w:tbl><w:tblPr><w:tblW w:w="9070" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
+      '<w:tblGrid><w:gridCol w:w="6470"/><w:gridCol w:w="2600"/></w:tblGrid>' +
+      rijen.map(function(r){
+        var o = { b: r[2] === 'total', kleur: r[2] === 'minus' ? '555555' : '222222' };
+        var rand = { boven: r[2] === 'total', geenlijn: r[2] === 'total' };
+        return '<w:tr><w:trPr><w:cantSplit/></w:trPr>' + wCel(wPar(wRun(r[0], o), { voor: 40, na: 40 }), 6470, rand) +
+          wCel(wPar(wRun(r[1], o), { voor: 40, na: 40, rechts: true }), 2600, rand) + '</w:tr>';
+      }).join('') + '</w:tbl>';
+  }
+  function wKop(t){ return wPar(wRun(t.toUpperCase(), { b: true, kleur: '003057', sz: 22 }), { voor: 320, na: 100, rand: true, houd: true }); }
+  function wLogo(){
+    var b = logo.b * 9525, h = logo.h * 9525;
+    return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + b + '" cy="' + h + '"/><wp:docPr id="1" name="Logo"/>' +
+      '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+      '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="Logo"/><pic:cNvPicPr/></pic:nvPicPr>' +
+      '<pic:blipFill><a:blip r:embed="rIdLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
+      '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + b + '" cy="' + h + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>' +
+      '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
+  }
+  function domRijen(id){
+    return Array.prototype.map.call(document.querySelectorAll('#' + id + ' tr'), function(tr){ return [tr.cells[0].textContent, tr.cells[1].textContent, tr.className]; });
+  }
+  function docxDocument(){
+    var v = function(id){ return document.getElementById(id).value.trim(); };
+    var nu = new Date().toLocaleDateString('nl-NL', { day:'numeric', month:'long', year:'numeric' });
+    var x = '';
+    var advRegels = ['adv-naam','adv-adres','adv-plaats','adv-tel','adv-mail','adv-url'].filter(v);
+    if (advRegels.length || logo) {
+      x += '<w:tbl><w:tblPr><w:tblW w:w="9070" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
+        '<w:tblGrid><w:gridCol w:w="4070"/><w:gridCol w:w="5000"/></w:tblGrid><w:tr>' +
+        wCel(wPar(logo ? wLogo() : '', { na: 0 }), 4070, { geenlijn: true, midden: true }) +
+        wCel(advRegels.map(function(id){ return wPar(wRun(v(id), { b: id === 'adv-naam', sz: 19 }), { na: 0, rechts: true }); }).join('') || wPar(''), 5000, { geenlijn: true, midden: true }) +
+        '</w:tr></w:tbl>' + wPar('', { na: 120, rand: false });
+    }
+    x += wPar(wRun('Eigenwoningschuld — indicatieve berekening', { b: true, kleur: '003057', sz: 36 }), { na: 40 });
+    x += wPar(wRun('Belastingjaar ' + JAAR + (P.voorlopig ? ' (voorlopige cijfers)' : '') + ' · opgesteld op ' + nu, { kleur: '555555', sz: 19 }), { na: 200 });
+    x += wPar(wRun('Eigenwoningschuld box 1: ', { sz: 24 }) + wRun(tekstVan('out-ews'), { b: true, kleur: '003057', sz: 32 }), { na: 40 });
+    x += wPar(wRun(tekstVan('out-ews-note'), { kleur: '555555', sz: 19 }), { na: 100 });
+    x += wTabel([
+      ['Bestaande eigenwoningschuld (art. 10bis.1, geen aflossingseis)', tekstVan('out-bestaand'), ''],
+      ['Nieuwe eigenwoningschuld (art. 3.119c, annuïtair of lineair)', tekstVan('out-nieuw'), ''],
+      ['Schuld box 3 (geen renteaftrek)', tekstVan('out-box3'), '']]);
+    x += wPar(wRun(tekstVan('out-alert')), { voor: 200, na: 100, arcering: true });
+    x += wKop('Opbouw') + wTabel(domRijen('out-tabel'));
+    Array.prototype.forEach.call(document.querySelectorAll('#out-chips .chip'), function(c, i){ x += wPar(wRun('• ' + c.textContent, { sz: 19 }), { voor: i ? 0 : 100, na: 20 }); });
+    x += wKop('Saldo inkomsten eigen woning') + wTabel(domRijen('out-box1')) + wPar(wRun(tekstVan('out-tarief'), { kleur: '555555', sz: 19 }), { voor: 80 });
+    x += wKop('Toetsing') + wTabel(Array.prototype.map.call(document.querySelectorAll('.panel .rows .row'), function(r){ return [r.querySelector('label').textContent, r.querySelector('b').textContent, '']; }));
+    x += wKop('Ingevoerde gegevens');
+    invoerGroepen().forEach(function(g){ x += wPar(wRun(g.titel, { b: true, kleur: '003057', sz: 19 }), { voor: 200, na: 40, houd: true }) + wTabel(g.rijen); });
+    x += wPar(wRun(DISCLAIMER + (P.voorlopig ? ' De cijfers voor ' + JAAR + ' zijn voorlopig.' : ''), { kleur: '555555', sz: 17 }), { voor: 320 });
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>' +
+      x + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1418" w:bottom="1134" w:left="1418" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  }
+  var crcTabel = (function(){ var t = [], n, c, k; for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(b){ var c = 0xFFFFFFFF, i; for (i = 0; i < b.length; i++) c = crcTabel[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(bestanden){
+    var enc = new TextEncoder(), delen = [], centraal = [], positie = 0;
+    var kop = function(lengte, vul){ var d = new DataView(new ArrayBuffer(lengte)); vul(d); return new Uint8Array(d.buffer); };
+    bestanden.forEach(function(f){
+      var naam = enc.encode(f.naam), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data);
+      var lokaal = kop(30, function(d){ d.setUint32(0, 0x04034b50, true); d.setUint16(4, 20, true); d.setUint16(6, 0x0800, true); d.setUint16(8, 0, true); d.setUint16(10, 0, true); d.setUint16(12, 0x21, true);
+        d.setUint32(14, crc, true); d.setUint32(18, data.length, true); d.setUint32(22, data.length, true); d.setUint16(26, naam.length, true); d.setUint16(28, 0, true); });
+      var start = positie;
+      centraal.push(kop(46, function(d){ d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true); d.setUint16(8, 0x0800, true); d.setUint16(10, 0, true); d.setUint16(12, 0, true); d.setUint16(14, 0x21, true);
+        d.setUint32(16, crc, true); d.setUint32(20, data.length, true); d.setUint32(24, data.length, true); d.setUint16(28, naam.length, true); d.setUint32(42, start, true); }), naam);
+      delen.push(lokaal, naam, data);
+      positie += 30 + naam.length + data.length;
+    });
+    var cdLengte = centraal.reduce(function(t, b){ return t + b.length; }, 0);
+    var einde = kop(22, function(d){ d.setUint32(0, 0x06054b50, true); d.setUint16(8, bestanden.length, true); d.setUint16(10, bestanden.length, true); d.setUint32(12, cdLengte, true); d.setUint32(16, positie, true); });
+    return new Blob(delen.concat(centraal, [einde]), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  }
+  document.getElementById('word').addEventListener('click', function(){
+    var ext = logo ? (logo.type === 'image/png' ? 'png' : 'jpeg') : '';
+    var bestanden = [
+      { naam: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>' },
+      { naam: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>' },
+      { naam: 'word/document.xml', data: docxDocument() },
+      { naam: 'word/_rels/document.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + (logo ? '<Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.' + ext + '"/>' : '') + '</Relationships>' }
+    ];
+    if (logo) {
+      var bin = atob(logo.data.split(',')[1]), bytes = new Uint8Array(bin.length), i;
+      for (i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      bestanden.push({ naam: 'word/media/logo.' + ext, data: bytes });
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(zip(bestanden));
+    a.download = 'eigenwoningschuld-' + JAAR + '.docx';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  });
 
   function annuiteit(hoofdsom, jaarrente, maanden){
     if (hoofdsom <= 0 || maanden <= 0) return 0;
