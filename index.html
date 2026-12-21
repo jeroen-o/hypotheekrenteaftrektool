@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eigenwoningschuld berekenen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Rekentool die de eigenwoningschuld bepaalt volgens artikel 3.119a en hoofdstuk 10bis van de Wet IB 2001. Je vult verwervings- en verbouwingskosten, eigenwoningreserve, een vrijkomende kapitaalverzekering, het overgangsrecht van de partner, de aflossingsstand bij verhuizing en de WOZ-waarde in; de tool splitst de schuld in bestaande eigenwoningschuld zonder aflossingseis, nieuwe eigenwoningschuld met annuitaire aflossingseis en een restant in box 3, en rekent het eigenwoningforfait, de Hillen-aftrek en het saldo box 1 uit. Ook bekend als eigenwoningschuld calculator, bijleenregeling tool of kan-bepaling partners voor hypotheekadviseurs.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap">
+<style>
+/* Layout: invoerkolom met gestapelde kaarten, rechts een meelopend resultaatpaneel; onder 1000px eenkoloms */
+:root{
+  --brand:#003057; --brand-soft:#0A4A7F; --accent:#E5A138;
+  --bg:#F4F7F9; --surface:#FFFFFF; --surface-2:#EDF2F6;
+  --text:#333333; --muted:#4A4A4A; --line:#D6E0E7;
+  --ok:#1E7A52; --warn:#B4651A; --stop:#A32A2A;
+  --font-display:"DM Serif Display",Georgia,serif;
+  --font-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --radius:10px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --brand:#8FC2E8; --brand-soft:#B9D8EE; --accent:#F0B45C;
+  --bg:#0D1A24; --surface:#152533; --surface-2:#1C3040;
+  --text:#E7EEF4; --muted:#A8BBC9; --line:#2A3F52;
+  --ok:#5FC79A; --warn:#E6A964; --stop:#E88080; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --brand:#8FC2E8; --brand-soft:#B9D8EE; --accent:#F0B45C;
+  --bg:#0D1A24; --surface:#152533; --surface-2:#1C3040;
+  --text:#E7EEF4; --muted:#A8BBC9; --line:#2A3F52;
+  --ok:#5FC79A; --warn:#E6A964; --stop:#E88080; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.5;margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+h1{font-family:var(--font-display);font-weight:400;font-size:34px;line-height:1.15;margin:0 0 6px;color:var(--brand);text-wrap:balance}
+.lede{color:var(--muted);margin:0 0 4px;max-width:64ch}
+.wetref{font-size:13px;color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:22px;align-items:start;margin-top:24px}
+@media (max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.card h2{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--brand);margin:0 0 2px;font-weight:700}
+.card .sub{font-size:12.5px;color:var(--muted);margin:0 0 14px}
+.rows{display:grid;gap:9px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 158px;gap:12px;align-items:center;min-height:38px}
+@media (max-width:460px){.row{grid-template-columns:minmax(0,1fr) 126px}}
+.row label{font-size:14px;min-width:0}
+.row .hint{display:block;font-size:11.5px;color:var(--muted);line-height:1.35}
+input[type=text],input[type=number],select{width:100%;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--text);font-family:inherit;font-size:14.5px;text-align:right;font-variant-numeric:tabular-nums}
+select{text-align:left;padding-right:6px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.toggle{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.toggle button{flex:1;height:36px;border:0;background:var(--surface-2);color:var(--muted);font:inherit;font-size:13.5px;cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--brand);color:#fff}
+:root[data-theme="dark"] .toggle button[aria-pressed=true]{color:#0D1A24}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .toggle button[aria-pressed=true]{color:#0D1A24}}
+.panel{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px}
+@media (max-width:1000px){.panel{position:static}}
+.result{background:var(--brand);color:#fff;border-radius:var(--radius);padding:18px}
+:root[data-theme="dark"] .result{background:var(--surface);border:1px solid var(--brand);color:var(--text)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .result{background:var(--surface);border:1px solid var(--brand);color:var(--text)}}
+.result .kop{font-size:12px;letter-spacing:.09em;text-transform:uppercase;opacity:.85;margin:0}
+.result .big{font-family:var(--font-display);font-size:38px;line-height:1.05;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.result .note{font-size:12.5px;opacity:.85;margin:0}
+.split{display:grid;gap:8px;margin-top:16px}
+.split .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:9px 11px;border-radius:7px;background:rgba(255,255,255,.12)}
+:root[data-theme="dark"] .split .item{background:var(--surface-2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .split .item{background:var(--surface-2)}}
+.split .item b{font-variant-numeric:tabular-nums;font-size:15.5px;font-weight:600}
+.split .item span{font-size:13px;min-width:0}
+.split .item em{display:block;font-style:normal;font-size:11.5px;opacity:.8}
+.stripe{border-left:3px solid var(--accent);padding-left:8px}
+.stripe-ok{border-left-color:#7FD4AC}
+.stripe-stop{border-left-color:#F0A0A0}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 0;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-right:10px}
+thead th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tr.total td{font-weight:700;border-bottom:0;border-top:2px solid var(--brand);padding-top:8px}
+tr.minus td{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:11.5px;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.chip.warn{color:var(--warn);border-color:var(--warn)}
+.chip.ok{color:var(--ok);border-color:var(--ok)}
+.chip.stop{color:var(--stop);border-color:var(--stop)}
+.alert{font-size:13px;padding:10px 12px;border-radius:7px;background:var(--surface-2);border-left:3px solid var(--accent);color:var(--text)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{font:inherit;font-size:13.5px;padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#2A1B05;font-weight:600}
+footer{margin-top:28px;font-size:12px;color:var(--muted);max-width:82ch}
+footer strong{color:var(--text)}
+footer p{margin:0 0 8px}
+.badge{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:var(--accent);color:#2A1B05;padding:2px 8px;border-radius:999px;font-weight:700;vertical-align:middle}
+.hr{height:1px;background:var(--line);margin:14px 0}
+.mini{font-size:12.5px;color:var(--muted)}
+.minival{font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.scroller{overflow-x:auto}
+.res{display:grid;gap:10px;margin-top:4px}
+.res-row{display:grid;grid-template-columns:minmax(0,1fr) 96px 34px;gap:8px;align-items:center}
+.res-row .res-info{grid-column:1/-1;font-size:11.5px;color:var(--muted);margin-top:-5px;display:flex;flex-wrap:wrap;gap:8px}
+.res-row .res-info b{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.res-row .vervallen{color:var(--stop)}
+.res-del{height:34px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);color:var(--muted);font:inherit;font-size:16px;line-height:1;cursor:pointer}
+.res-head{display:grid;grid-template-columns:minmax(0,1fr) 96px 34px;gap:8px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.res-head span:nth-child(2){text-align:right}
+.afgeleid{background:var(--surface-2);border-radius:7px;padding:9px 11px;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.afgeleid b{color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>Eigenwoningschuld berekenen</h1>
+  <p class="lede">Bepaalt welk deel van de financiering kwalificeert als eigenwoningschuld in box 1, welk deel onder het overgangsrecht valt, welk deel naar box 3 gaat en wat het saldo inkomsten eigen woning wordt.</p>
+  <p class="wetref">Art. 3.118, 3.119, 3.119a, 3.119aa, 3.119b, 3.119c, 3.119d, 3.119f, 3.123a Wet IB 2001 · hoofdstuk 10bis, waaronder de kan-bepaling van art. 10bis.1 lid 7 · <span class="badge">voorbeeldcasus ingevuld</span></p>
+
+  <div class="grid">
+    <div class="col">
+
+      <section class="card">
+        <h2>1 · Investering in de eigen woning</h2>
+        <p class="sub">Kosten die op grond van art. 3.119a, eerste lid, tot de eigenwoningschuld behoren.</p>
+        <div class="rows">
+          <div class="row"><label for="koopsom">Koopsom woning</label><input type="text" id="koopsom" inputmode="numeric" value="450.000"></div>
+          <div class="row"><label for="obd">Overdrachtsbelasting<span class="hint">2% eigen bewoning; 0% bij startersvrijstelling</span></label><input type="text" id="obd" inputmode="numeric" value="9.000"></div>
+          <div class="row"><label for="notlev">Notaris leveringsakte en kadaster</label><input type="text" id="notlev" inputmode="numeric" value="1.100"></div>
+          <div class="row"><label for="makelaar">Aankoopmakelaar en bouwkundige keuring</label><input type="text" id="makelaar" inputmode="numeric" value="4.500"></div>
+          <div class="row"><label for="verbouw">Onderhoud en verbetering<span class="hint">Verbouwing, duurzaamheidsmaatregelen</span></label><input type="text" id="verbouw" inputmode="numeric" value="25.000"></div>
+          <div class="row"><label for="erfpacht">Afkoop erfpacht, opstal of beklemming</label><input type="text" id="erfpacht" inputmode="numeric" value="0"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2 · Eigenwoningreserve (bijleenregeling)</h2>
+        <p class="sub">Art. 3.119aa en 3.119b. Het vervreemdingssaldo verlaagt de maximale eigenwoningschuld. De reserve neemt af met alles wat aan de woning wordt besteed, ook met eigen middelen, en vervalt drie jaar na de vervreemding. Een negatief saldo leidt niet tot een negatieve reserve.</p>
+        <div class="rows">
+          <div class="row"><label>Vorige eigen woning verkocht?</label>
+            <div class="toggle" id="heeftewr" role="group">
+              <button type="button" data-v="1" aria-pressed="true">Ja</button>
+              <button type="button" data-v="0" aria-pressed="false">Nee</button>
+            </div>
+          </div>
+          <div class="row ewr"><label for="verkoop">Verkoopopbrengst vorige woning</label><input type="text" id="verkoop" inputmode="numeric" value="385.000"></div>
+          <div class="row ewr"><label for="verkoopkosten">Verkoopkosten<span class="hint">Makelaar, royement, energielabel</span></label><input type="text" id="verkoopkosten" inputmode="numeric" value="7.500"></div>
+          <div class="row ewr"><label for="ewsoud">Eigenwoningschuld direct vóór verkoop</label><input type="text" id="ewsoud" inputmode="numeric" value="248.000"></div>
+          <div class="row ewr"><label for="jarengeleden">Jaren sinds vervreemding<span class="hint">Vanaf 3 jaar vervalt de reserve</span></label><input type="number" id="jarengeleden" min="0" max="20" step="1" value="0"></div>
+        </div>
+        <div class="hr"></div>
+        <p class="sub" style="margin-bottom:8px">Reserveregister — elke vervreemding kent een eigen vervaldatum van drie jaar. De bestedingen aan de woning worden hierop afgeboekt.</p>
+        <div class="afgeleid" id="res-afgeleid">Geen reserve uit de verkoop hierboven.</div>
+        <div class="res-head" style="margin-top:10px"><span>Reserve uit eerdere vervreemding</span><span>Jaar</span><span></span></div>
+        <div class="res" id="res-lijst"></div>
+        <div class="actions" style="margin-top:4px">
+          <button class="btn" type="button" id="res-add">Reserve toevoegen</button>
+        </div>
+        <div class="rows" style="margin-top:10px">
+          <div class="row"><label for="volgorde">Afboekvolgorde bestedingen<span class="hint">Toets per casus; de inspecteur stelt de reserve vast bij beschikking (art. 3.119b)</span></label>
+            <select id="volgorde">
+              <option value="oud">Oudste reserve eerst</option>
+              <option value="jong">Jongste reserve eerst</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3 · Financiering</h2>
+        <p class="sub">Financieringskosten behoren niet tot de eigenwoningschuld. Meefinancieren levert een box 3-schuld op; de kosten zelf zijn wel aftrekbaar op grond van art. 3.120.</p>
+        <div class="rows">
+          <div class="row"><label for="hypotheek">Op te nemen hypotheek (totaal)</label><input type="text" id="hypotheek" inputmode="numeric" value="470.000"></div>
+          <div class="row"><label for="fink">Financieringskosten<span class="hint">Advies, notaris hypotheekakte, taxatie, NHG</span></label><input type="text" id="fink" inputmode="numeric" value="4.800"></div>
+          <div class="row"><label for="rente">Rentepercentage</label><input type="text" id="rente" inputmode="decimal" value="4,10"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>4 · Overgangsrecht, aflossingsstand en verhuizing</h2>
+        <p class="sub">Art. 10bis.1: de bestaande eigenwoningschuld per 31 december 2012 kent geen aflossingseis. Art. 3.119f: bij verhuizing moet de nieuwe schuld doorlopen op de aflossingsstand en de resterende looptijd van de oude schuld.</p>
+        <div class="rows">
+          <div class="row"><label for="bestaand">Eigen bestaande eigenwoningschuld<span class="hint">Restant van de schuld per 31-12-2012 dat wordt meegenomen</span></label><input type="text" id="bestaand" inputmode="numeric" value="200.000"></div>
+          <div class="row"><label for="startjaar">Eerste jaar renteaftrek bestaand deel<span class="hint">Voor de 30-jaarstermijn, art. 3.120 lid 2</span></label><input type="number" id="startjaar" min="1996" max="2026" step="1" value="2007"></div>
+          <div class="row"><label for="aflosstand">Verstreken aflossingsmaanden<span class="hint">Aflossingsstand art. 3.119d en verhuisregeling art. 3.119f</span></label><input type="number" id="aflosstand" min="0" max="359" step="1" value="60"></div>
+          <div class="row"><label for="voortzetten">Voort te zetten oude eigenwoningschuld<span class="hint">Deel waarop de aflossingsverplichting van de oude woning rust</span></label><input type="text" id="voortzetten" inputmode="numeric" value="0"></div>
+          <div class="row"><label>Sluit de nieuwe schuld aan op stand en looptijd?<span class="hint">Art. 3.119f — zo niet, dan valt dat deel in box 3</span></label>
+            <div class="toggle" id="aansluiting" role="group">
+              <button type="button" data-v="1" aria-pressed="true">Ja</button>
+              <button type="button" data-v="0" aria-pressed="false">Nee</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>5 · Kan-bepaling partners</h2>
+        <p class="sub">Art. 10bis.1 lid 7, vanaf 1 januari 2022. Partners mogen het overgangsrecht gezamenlijk benutten naar rato van ieders aandeel in de schuld. Het is een keuze, geen verplichting.</p>
+        <div class="rows">
+          <div class="row"><label>Fiscaal partner aanwezig?</label>
+            <div class="toggle" id="heeftpartner" role="group">
+              <button type="button" data-v="1" aria-pressed="true">Ja</button>
+              <button type="button" data-v="0" aria-pressed="false">Nee</button>
+            </div>
+          </div>
+          <div class="row partner"><label for="bestaandpartner">Onbenut overgangsrecht partner<span class="hint">Bestaande eigenwoningschuld die de partner zelf niet benut</span></label><input type="text" id="bestaandpartner" inputmode="numeric" value="60.000"></div>
+          <div class="row partner"><label>Kan-bepaling toepassen?</label>
+            <div class="toggle" id="kanbep" role="group">
+              <button type="button" data-v="1" aria-pressed="true">Ja</button>
+              <button type="button" data-v="0" aria-pressed="false">Nee</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>6 · Kapitaalverzekering, spaarrekening of beleggingsrecht</h2>
+        <p class="sub">Art. 3.118 en 3.119. Een vrijkomende KEW, SEW of BEW die op de schuld wordt afgelost, verlaagt de eigenwoningschuld in het jaar van aflossing.</p>
+        <div class="rows">
+          <div class="row"><label for="kew">Vrijkomende waarde</label><input type="text" id="kew" inputmode="numeric" value="0"></div>
+          <div class="row"><label for="kewdeel">Aflossen op</label>
+            <select id="kewdeel">
+              <option value="bestaand">Bestaand deel (art. 10bis.1)</option>
+              <option value="nieuw">Nieuw deel (art. 3.119c)</option>
+              <option value="geen">Niet aflossen</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>7 · Bijzondere situatie</h2>
+        <p class="sub">Bij echtscheiding gaat het overgangsrecht naar rato over; bij overlijden van de partner vervallen diens eigenwoningreserve en aflossingsstand en gaan die niet over op de langstlevende.</p>
+        <div class="rows">
+          <div class="row"><label for="situatie">Situatie</label>
+            <select id="situatie">
+              <option value="geen">Reguliere situatie</option>
+              <option value="scheiding">Echtscheiding — 50% van het overgangsrecht</option>
+              <option value="overlijden">Overlijden partner — reserve en stand vervallen</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>8 · Eigenwoningforfait en Hillen</h2>
+        <p class="sub">Art. 3.112 en 3.123a. Het forfait 2026 bedraagt 0,35% van de WOZ-waarde tussen € 75.000 en € 1.350.000; daarboven € 4.725 plus 2,35% van het meerdere. De Hillen-aftrek bedraagt in 2026 71,867% van het verschil.</p>
+        <div class="rows">
+          <div class="row"><label for="woz">WOZ-waarde</label><input type="text" id="woz" inputmode="numeric" value="455.000"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>9 · Restschuld vorige woning</h2>
+        <p class="sub">Art. 3.120a. De rente is aftrekbaar als de restschuld is ontstaan tussen 29 oktober 2012 en 31 december 2017, gedurende ten hoogste vijftien jaar na het ontstaan. De restschuld zelf is geen eigenwoningschuld.</p>
+        <div class="rows">
+          <div class="row"><label for="restschuld">Restschuld</label><input type="text" id="restschuld" inputmode="numeric" value="0"></div>
+          <div class="row"><label for="restjaar">Jaar van ontstaan<span class="hint">Bij 2012 alleen na 29 oktober</span></label><input type="number" id="restjaar" min="2008" max="2026" step="1" value="2015"></div>
+          <div class="row"><label for="restrente">Rentepercentage restschuld</label><input type="text" id="restrente" inputmode="decimal" value="5,00"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>10 · Aflossingsachterstand</h2>
+        <p class="sub">Art. 3.119e. Een incidentele achterstand mag in het volgende kalenderjaar worden ingelopen. Daarna blijft de schuld alleen een eigenwoningschuld bij aangetoonde betalingsproblemen, instemming van de geldverstrekker en een nieuw ten minste annuïtair schema.</p>
+        <div class="rows">
+          <div class="row"><label for="achterjaren">Jaren sinds het ontstaan van de achterstand<span class="hint">0 = geen achterstand</span></label><input type="number" id="achterjaren" min="0" max="6" step="1" value="0"></div>
+          <div class="row"><label>Onvoldoende betalingscapaciteit aangetoond?</label>
+            <div class="toggle" id="capaciteit" role="group">
+              <button type="button" data-v="1" aria-pressed="false">Ja</button>
+              <button type="button" data-v="0" aria-pressed="true">Nee</button>
+            </div>
+          </div>
+          <div class="row"><label>Nieuw schema en instemming geldverstrekker?</label>
+            <div class="toggle" id="nieuwschema" role="group">
+              <button type="button" data-v="1" aria-pressed="false">Ja</button>
+              <button type="button" data-v="0" aria-pressed="true">Nee</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>11 · Informatieplicht</h2>
+        <p class="sub">Art. 3.119g. Bij een schuld aan een familielid, de eigen bv of een buitenlandse geldverstrekker moeten de leninggegevens in de aangifte worden opgegeven. Zonder opgave is er geen eigenwoningschuld.</p>
+        <div class="rows">
+          <div class="row"><label>Schuld bij een niet-administratieplichtige?</label>
+            <div class="toggle" id="familiebank" role="group">
+              <button type="button" data-v="1" aria-pressed="false">Ja</button>
+              <button type="button" data-v="0" aria-pressed="true">Nee</button>
+            </div>
+          </div>
+          <div class="row"><label>Gegevens opgegeven in de aangifte?</label>
+            <div class="toggle" id="opgegeven" role="group">
+              <button type="button" data-v="1" aria-pressed="true">Ja</button>
+              <button type="button" data-v="0" aria-pressed="false">Nee</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>12 · Status van de woning</h2>
+        <p class="sub">Art. 3.111. Een voormalige woning die te koop staat en een toekomstige woning blijven eigen woning gedurende het jaar van vertrek of aankoop plus de drie daaropvolgende jaren. Over die woning is geen eigenwoningforfait verschuldigd, de rente blijft aftrekbaar. Bij de uitzendregeling geldt het forfait wel.</p>
+        <div class="rows">
+          <div class="row"><label for="woningstatus">Situatie</label>
+            <select id="woningstatus">
+              <option value="regulier">Bewoonde eigen woning</option>
+              <option value="tekoop">Voormalige woning, te koop (lid 2)</option>
+              <option value="toekomstig">Toekomstige woning, nog niet bewoond (lid 3)</option>
+              <option value="uitzend">Uitzendregeling (lid 6)</option>
+            </select>
+          </div>
+          <div class="row statusjaar"><label for="statusjaar">Jaar van vertrek of aankoop<span class="hint">Termijn loopt tot en met dit jaar plus drie</span></label><input type="number" id="statusjaar" min="2015" max="2026" step="1" value="2026"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>13 · Verhuur</h2>
+        <p class="sub">Art. 3.113: bij tijdelijke verhuur van de hele woning wordt 70% van de huuropbrengst bijgeteld. Art. 3.114: kamerverhuur is vrijgesteld tot € 6.633 in 2026; boven die grens vervalt de vrijstelling en valt het verhuurde deel buiten de eigenwoningregeling.</p>
+        <div class="rows">
+          <div class="row"><label for="verhuurtype">Soort verhuur</label>
+            <select id="verhuurtype">
+              <option value="geen">Geen verhuur</option>
+              <option value="tijdelijk">Tijdelijke verhuur hele woning</option>
+              <option value="kamer">Kamerverhuur</option>
+            </select>
+          </div>
+          <div class="row verhuur"><label for="huur">Huuropbrengst per jaar</label><input type="text" id="huur" inputmode="numeric" value="0"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>14 · Vrijstelling kapitaalverzekering</h2>
+        <p class="sub">Art. 3.118 en 10bis.6, met de vermindering van art. 3.122 en 10bis.11 voor een eerder benutte vrijstelling. Het maximumbedrag wordt jaarlijks geïndexeerd (art. 10bis.12); vul het bedrag in dat voor dit jaar geldt.</p>
+        <div class="rows">
+          <div class="row"><label for="vrijmax">Maximale vrijstelling dit jaar<span class="hint">Geldend geïndexeerd bedrag</span></label><input type="text" id="vrijmax" inputmode="numeric" placeholder="op aanvraag"></div>
+          <div class="row"><label for="vrijbenut">Eerder benutte vrijstelling<span class="hint">Door de belastingplichtige of diens partner</span></label><input type="text" id="vrijbenut" inputmode="numeric" value="0"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>15 · Partners en verdeling</h2>
+        <p class="sub">Drie percentages die los van elkaar werken. Het eigendomsaandeel bepaalt de toerekening van forfait en kosten (art. 3.115 en 3.121), het aandeel in de reserve volgt uit de vorige woning (art. 3.119aa) en de vrije verdeling geldt alleen voor het saldo (art. 2.17).</p>
+        <div class="rows">
+          <div class="row"><label for="ewfaandeel">Aandeel in de woning<span class="hint">Art. 3.115 — bepaalt het eigenwoningforfait</span></label>
+            <select id="ewfaandeel"><option value="100">100%</option><option value="50">50%</option></select>
+          </div>
+          <div class="row"><label for="aandeel">Aandeel in de eigenwoningreserve<span class="hint">Art. 3.119aa — geldt voor het vervreemdingssaldo</span></label>
+            <select id="aandeel"><option value="100">100%</option><option value="50">50% (partners)</option></select>
+          </div>
+          <div class="row"><label for="toedeling">Toedeling saldo aan belastingplichtige<span class="hint">Art. 2.17 — vrije verdeling van het eindsaldo</span></label>
+            <select id="toedeling">
+              <option value="100">100%</option>
+              <option value="50">50%</option>
+              <option value="0">0% (volledig aan partner)</option>
+            </select>
+          </div>
+        </div>
+        <div class="afgeleid" id="verdeel-effect" style="margin-top:12px"></div>
+      </section>
+    </div>
+
+    <div class="panel">
+      <div class="result">
+        <p class="kop">Eigenwoningschuld box 1</p>
+        <p class="big" id="out-ews">€ 0</p>
+        <p class="note" id="out-ews-note">Maximaal toegestaan op grond van art. 3.119a</p>
+        <div class="split">
+          <div class="item stripe"><span>Bestaande eigenwoningschuld<em>Art. 10bis.1 — geen aflossingseis</em></span><b id="out-bestaand">€ 0</b></div>
+          <div class="item stripe stripe-ok"><span>Nieuwe eigenwoningschuld<em>Art. 3.119c — annuïtair of lineair</em></span><b id="out-nieuw">€ 0</b></div>
+          <div class="item stripe stripe-stop"><span>Schuld box 3<em>Geen renteaftrek</em></span><b id="out-box3">€ 0</b></div>
+        </div>
+      </div>
+
+      <section class="card">
+        <h2>Opbouw</h2>
+        <div class="scroller">
+          <table>
+            <thead><tr><th>Stap</th><th>Bedrag</th></tr></thead>
+            <tbody id="out-tabel"></tbody>
+          </table>
+        </div>
+        <div class="chips" id="out-chips"></div>
+      </section>
+
+      <section class="card">
+        <h2>Saldo inkomsten eigen woning</h2>
+        <div class="scroller">
+          <table>
+            <thead><tr><th>Post</th><th>Jaar 1</th></tr></thead>
+            <tbody id="out-box1"></tbody>
+          </table>
+        </div>
+        <p class="mini" style="margin:10px 0 0" id="out-tarief"></p>
+      </section>
+
+      <section class="card">
+        <h2>Toetsing</h2>
+        <div class="rows" style="gap:7px">
+          <div class="row" style="min-height:0"><label class="mini">Minimale maandaflossing nieuw deel</label><b class="minival" id="out-annuiteit">—</b></div>
+          <div class="row" style="min-height:0"><label class="mini">Voortgezet deel (art. 3.119f)</label><b class="minival" id="out-voortgezet">—</b></div>
+          <div class="row" style="min-height:0"><label class="mini">Aflossingstermijn nieuw deel</label><b class="minival" id="out-looptijd">—</b></div>
+          <div class="row" style="min-height:0"><label class="mini">Resterende aftrektermijn bestaand deel</label><b class="minival" id="out-termijn">—</b></div>
+          <div class="row" style="min-height:0"><label class="mini">Resterende eigenwoningreserve</label><b class="minival" id="out-ewrrest">—</b></div>
+          <div class="row" style="min-height:0"><label class="mini">Aftrektermijn restschuld</label><b class="minival" id="out-restschuld">—</b></div>
+          <div class="row" style="min-height:0"><label class="mini">Resterende KEW-vrijstelling</label><b class="minival" id="out-vrijstelling">—</b></div>
+          <div class="row" style="min-height:0"><label class="mini">Status eigen woning</label><b class="minival" id="out-status">—</b></div>
+        </div>
+        <div class="hr"></div>
+        <div class="alert" id="out-alert">Vul de gegevens in.</div>
+        <div class="actions">
+          <button class="btn primary" type="button" id="copy">Samenvatting kopiëren</button>
+          <button class="btn" type="button" id="leeg">Velden leegmaken</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <p><strong>Compliance.</strong> Deze rekentool geeft een fiscale indicatie op basis van ingevoerde gegevens en is geen advies in de zin van de Wft en geen fiscaal advies.</p>
+    <p><strong>Wat de tool wel meeneemt:</strong> eigenwoningforfait 2026, de Hillen-aftrek van 71,867%, de aflossingsstand van art. 3.119d als verkorting van de aflossingstermijn, de verhuisregeling van art. 3.119f, de hersteltermijnen bij een aflossingsachterstand van art. 3.119e, de informatieplicht van art. 3.119g, de restschuldregeling van art. 3.120a, de kan-bepaling voor partners, de termijnen van art. 3.111, de verhuurregelingen van art. 3.113 en 3.114, de resterende vrijstelling van art. 3.118 en 3.122, en de vrije verdeling van art. 2.17, en een forfaitaire verdeling bij echtscheiding en overlijden.</p>
+    <p><strong>Wat de tool niet meeneemt:</strong> de toerekening van gezamenlijke inkomensbestanddelen tussen partners, de goedkeuringen uit het besluit eigenwoningrente, het woningbegrip bij leegstand en te koop staande woningen van art. 3.111 lid 2 en 3, de herleving van het overgangsrecht na tijdelijke verhuur, de toerekening van de reserve bij boedelmenging en de wettelijke volgorde waarin bestedingen op meerdere reserves worden afgeboekt, die de tool als keuze aanbiedt, en de werkelijke toerekening van het overgangsrecht bij echtscheiding en overlijden, die van de verdeling en de draagplicht afhangt. De forfaitaire 50% bij echtscheiding is een rekenaanname, geen wettelijk vast percentage. Bij overschrijding van de kamerverhuurvrijstelling en bij een uitkering boven de resterende vrijstelling signaleert de tool het gevolg zonder het door te rekenen; het rentebestanddeel in een kapitaaluitkering wordt niet bepaald. De rente over een restschuld is als aparte aftrekpost opgenomen; de samenloop daarvan met de Hillen-aftrek is niet gemodelleerd. Het maximale aftrektarief bedraagt in 2026 35,75%. Leg de werkelijke schuldsplitsing vast in het klantdossier en gebruik deze uitkomst niet als onderbouwing richting klant of geldverstrekker zonder eigen controle.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var HILLEN = 0.71867;
+  var TARIEF = 0.3575;
+  var JAAR = 2026;
+
+  var euro = function(n){ return '€ ' + Math.round(n).toLocaleString('nl-NL'); };
+  var euro2 = function(n){ return '€ ' + n.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2}); };
+  var parse = function(v){ var s = String(v).replace(/[^0-9,]/g,'').replace(',', '.'); var n = parseFloat(s); return isNaN(n) ? 0 : n; };
+  var val = function(id){ return parse(document.getElementById(id).value); };
+  var set = function(id, txt){ document.getElementById(id).textContent = txt; };
+  var sel = function(id){ return document.getElementById(id).value; };
+
+  var euroVelden = ['koopsom','obd','notlev','makelaar','verbouw','erfpacht','verkoop','verkoopkosten','ewsoud','hypotheek','fink','bestaand','bestaandpartner','kew','woz','voortzetten','restschuld','huur','vrijmax','vrijbenut'];
+  euroVelden.forEach(function(id){ document.getElementById(id).classList.add('euro'); });
+
+  document.addEventListener('input', function(e){
+    var el = e.target;
+    if (el.classList && el.classList.contains('euro')) {
+      var aanEinde = el.selectionStart === el.value.length;
+      var n = parse(el.value);
+      el.value = n ? n.toLocaleString('nl-NL',{maximumFractionDigits:0}) : '';
+      if (aanEinde) { el.selectionStart = el.selectionEnd = el.value.length; }
+    }
+    if (el.matches && el.matches('input, select')) reken();
+  });
+
+  // Reserveregister: een regel per vervreemding, elk met eigen vervaljaar
+  var volgendeId = 1;
+  function voegReserveToe(bedrag, jaar){
+    var rij = document.createElement('div');
+    rij.className = 'res-row';
+    rij.dataset.id = volgendeId++;
+    rij.innerHTML =
+      '<input type="text" class="euro res-bedrag" inputmode="numeric" placeholder="0" value="' + (bedrag || '') + '">' +
+      '<input type="number" class="res-jaar" min="2000" max="' + JAAR + '" step="1" value="' + (jaar || JAAR - 1) + '">' +
+      '<button type="button" class="res-del" aria-label="Regel verwijderen">&times;</button>' +
+      '<div class="res-info"></div>';
+    document.getElementById('res-lijst').appendChild(rij);
+    reken();
+  }
+  document.getElementById('res-add').addEventListener('click', function(){ voegReserveToe('', JAAR - 1); });
+  document.getElementById('res-lijst').addEventListener('click', function(e){
+    var b = e.target.closest('.res-del');
+    if (b) { b.closest('.res-row').remove(); reken(); }
+  });
+
+  var staat = { ewr:true, partner:true, kan:true, aansluiting:true, capaciteit:false, nieuwschema:false, familiebank:false, opgegeven:true };
+  function koppelToggle(id, sleutel, klasse){
+    var tg = document.getElementById(id);
+    tg.addEventListener('click', function(e){
+      var b = e.target.closest('button'); if(!b) return;
+      staat[sleutel] = b.dataset.v === '1';
+      Array.prototype.forEach.call(tg.querySelectorAll('button'), function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+      if (klasse) {
+        Array.prototype.forEach.call(document.querySelectorAll('.row.' + klasse), function(r){ r.hidden = !staat[sleutel]; });
+      }
+      reken();
+    });
+  }
+  koppelToggle('heeftewr','ewr','ewr');
+  koppelToggle('heeftpartner','partner','partner');
+  koppelToggle('kanbep','kan',null);
+  koppelToggle('aansluiting','aansluiting',null);
+  koppelToggle('capaciteit','capaciteit',null);
+  koppelToggle('nieuwschema','nieuwschema',null);
+  koppelToggle('familiebank','familiebank',null);
+  koppelToggle('opgegeven','opgegeven',null);
+
+  document.addEventListener('change', function(e){
+    if (e.target.matches('select')) reken();
+  });
+
+  document.getElementById('leeg').addEventListener('click', function(){
+    Array.prototype.forEach.call(document.querySelectorAll('input[type=text]'), function(i){ i.value = ''; });
+    document.getElementById('rente').value = '4,00';
+    document.getElementById('jarengeleden').value = 0;
+    document.getElementById('startjaar').value = 2013;
+    document.getElementById('aflosstand').value = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('#res-lijst .res-row'), function(r){ r.remove(); });
+    reken();
+  });
+
+  var laatste = '';
+  document.getElementById('copy').addEventListener('click', function(){
+    var btn = this;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(laatste).then(function(){
+        btn.textContent = 'Gekopieerd';
+        setTimeout(function(){ btn.textContent = 'Samenvatting kopiëren'; }, 1800);
+      }).catch(toonTekst);
+    } else { toonTekst(); }
+  });
+  function toonTekst(){
+    var a = document.getElementById('out-alert');
+    a.textContent = laatste;
+    var r = document.createRange(); r.selectNodeContents(a);
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+
+  function annuiteit(hoofdsom, jaarrente, maanden){
+    if (hoofdsom <= 0 || maanden <= 0) return 0;
+    var r = jaarrente / 100 / 12;
+    if (r === 0) return hoofdsom / maanden;
+    return hoofdsom * r / (1 - Math.pow(1 + r, -maanden));
+  }
+
+  function forfait(woz){
+    if (woz <= 12500) return 0;
+    if (woz <= 25000) return woz * 0.001;
+    if (woz <= 50000) return woz * 0.002;
+    if (woz <= 75000) return woz * 0.0025;
+    if (woz <= 1350000) return woz * 0.0035;
+    return 4725 + (woz - 1350000) * 0.0235;
+  }
+
+  function reken(){
+    var situatie = sel('situatie');
+    var kosten = val('koopsom') + val('obd') + val('notlev') + val('makelaar') + val('verbouw') + val('erfpacht');
+
+    var vervreemdingssaldo = 0, ewrNieuw = 0, ewrVervallen = false, restschuld = false, bruto = 0;
+    if (staat.ewr) {
+      bruto = val('verkoop') - val('verkoopkosten') - val('ewsoud');
+      restschuld = bruto < 0;
+      vervreemdingssaldo = Math.max(0, bruto);
+      var aandeel = parseFloat(sel('aandeel')) / 100;
+      ewrVervallen = val('jarengeleden') >= 3;
+      ewrNieuw = ewrVervallen ? 0 : vervreemdingssaldo * aandeel;
+    }
+    // Reserveregister samenstellen: afgeleide regel uit de verkoop plus handmatige regels
+    var posten = [];
+    if (ewrNieuw > 0) {
+      posten.push({ el: null, bedrag: ewrNieuw, jaar: JAAR - val('jarengeleden'), bron: 'verkoop' });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('#res-lijst .res-row'), function(rij){
+      var bedrag = parse(rij.querySelector('.res-bedrag').value);
+      var jaar = parseInt(rij.querySelector('.res-jaar').value, 10) || JAAR;
+      posten.push({ el: rij, bedrag: bedrag, jaar: jaar, bron: 'eerder' });
+    });
+    posten.forEach(function(post){
+      post.vervaljaar = post.jaar + 3;
+      post.actief = (JAAR - post.jaar) < 3 && post.bedrag > 0;
+      if (situatie === 'overlijden' && post.bron === 'eerder') post.actief = false;
+      post.actueel = post.actief ? post.bedrag : 0;
+      post.rest = post.actueel;
+    });
+
+    var ewr = posten.reduce(function(t, p){ return t + p.actueel; }, 0);
+
+    var maxEws = Math.max(0, kosten - ewr);
+
+    // Bestedingen afboeken op de reserves in de gekozen volgorde
+    var actief = posten.filter(function(p){ return p.actief; });
+    actief.sort(function(a, b){ return sel('volgorde') === 'jong' ? b.jaar - a.jaar : a.jaar - b.jaar; });
+    var teVerdelen = kosten;
+    actief.forEach(function(p){
+      var af = Math.min(p.rest, teVerdelen);
+      p.rest -= af;
+      teVerdelen -= af;
+    });
+    var ewrRest = actief.reduce(function(t, p){ return t + p.rest; }, 0);
+    var eersteVerval = actief.filter(function(p){ return p.rest > 0; })
+                             .reduce(function(j, p){ return j === null ? p.vervaljaar : Math.min(j, p.vervaljaar); }, null);
+    var vervaljaar = eersteVerval === null ? JAAR + 3 : eersteVerval;
+
+    posten.forEach(function(p){
+      if (!p.el) return;
+      var info = p.el.querySelector('.res-info');
+      if (p.bedrag <= 0) { info.textContent = 'Vul een bedrag in.'; return; }
+      info.innerHTML = p.actief
+        ? 'vervalt in <b>' + p.vervaljaar + '</b> · restant na afboeking <b>' + euro(p.rest) + '</b>'
+        : '<span class="vervallen">vervallen in ' + p.vervaljaar + '</span>';
+    });
+
+    var afgeleid = document.getElementById('res-afgeleid');
+    if (ewrNieuw > 0) {
+      var eigen = posten[0];
+      afgeleid.innerHTML = 'Uit de verkoop hierboven: <b>' + euro(ewrNieuw) + '</b> · vervreemding ' + eigen.jaar +
+        ' · ' + (eigen.actief ? 'vervalt in <b>' + eigen.vervaljaar + '</b> · restant <b>' + euro(eigen.rest) + '</b>'
+                             : '<span class="vervallen">vervallen in ' + eigen.vervaljaar + '</span>');
+    } else {
+      afgeleid.textContent = restschuld ? 'Restschuld bij verkoop: geen reserve.' : 'Geen reserve uit de verkoop hierboven.';
+    }
+    var hyp = val('hypotheek');
+    var ewsBruto = Math.min(hyp, maxEws);
+    var box3 = Math.max(0, hyp - ewsBruto);
+
+    var kew = val('kew');
+    var kewDeel = sel('kewdeel');
+    var kewAflossing = kewDeel === 'geen' ? 0 : Math.min(kew, ewsBruto);
+    var ews = ewsBruto - kewAflossing;
+
+    var eigenBestaand = val('bestaand');
+    if (situatie === 'scheiding') eigenBestaand = eigenBestaand * 0.5;
+    var partnerRuimte = (staat.partner && staat.kan && situatie !== 'overlijden') ? val('bestaandpartner') : 0;
+    var bestaandRuimte = eigenBestaand + partnerRuimte;
+    if (kewDeel === 'bestaand') bestaandRuimte = Math.max(0, bestaandRuimte - kewAflossing);
+
+    var bestaand = Math.min(bestaandRuimte, ews);
+    var nieuw = Math.max(0, ews - bestaand);
+
+    // Art. 3.119e: achterstand die niet tijdig is hersteld, ontneemt het nieuwe deel de status van eigenwoningschuld
+    var achterJaren = parseInt(document.getElementById('achterjaren').value, 10) || 0;
+    var herstelOk = achterJaren <= 1 || (staat.capaciteit && staat.nieuwschema && achterJaren <= 3);
+    var achterstandVerlies = 0;
+    if (achterJaren > 0 && !herstelOk) {
+      achterstandVerlies = nieuw;
+      nieuw = 0;
+      ews -= achterstandVerlies;
+      box3 += achterstandVerlies;
+    }
+
+    // Art. 3.119g: zonder opgave in de aangifte is er geen eigenwoningschuld
+    var informatieVerlies = 0;
+    if (staat.familiebank && !staat.opgegeven) {
+      informatieVerlies = ews;
+      box3 += ews;
+      ews = 0; bestaand = 0; nieuw = 0;
+    }
+
+    // Art. 3.119f: sluit de nieuwe schuld niet aan op stand en resterende looptijd, dan valt dat deel in box 3
+    var voortTeZetten = val('voortzetten');
+    var gediskwalificeerd = 0, voortgezet = 0;
+    if (voortTeZetten > 0) {
+      if (staat.aansluiting) {
+        voortgezet = Math.min(voortTeZetten, nieuw);
+      } else {
+        gediskwalificeerd = Math.min(voortTeZetten, nieuw);
+        nieuw -= gediskwalificeerd;
+        ews -= gediskwalificeerd;
+        box3 += gediskwalificeerd;
+      }
+    }
+
+    set('out-ews', euro(ews));
+    set('out-bestaand', euro(bestaand));
+    set('out-nieuw', euro(nieuw));
+    set('out-box3', euro(box3));
+    set('out-ews-note', ewsBruto < maxEws
+      ? 'Ruimte onbenut: maximaal ' + euro(maxEws) + ' op grond van art. 3.119a'
+      : 'Maximum benut: ' + euro(maxEws));
+
+    var rijen = [['Kosten verwerving, onderhoud en verbetering', kosten, '']];
+    if (ewr > 0) rijen.push(['Af: eigenwoningreserve', -ewr, 'minus']);
+    rijen.push(['Maximale eigenwoningschuld', maxEws, 'total']);
+    rijen.push(['Op te nemen hypotheek', hyp, '']);
+    if (kewAflossing > 0) rijen.push(['Af: aflossing uit KEW, SEW of BEW', -kewAflossing, 'minus']);
+    if (achterstandVerlies > 0) rijen.push(['Af: aflossingsachterstand (art. 3.119e)', -achterstandVerlies, 'minus']);
+    if (informatieVerlies > 0) rijen.push(['Af: informatieplicht niet nagekomen (art. 3.119g)', -informatieVerlies, 'minus']);
+    if (gediskwalificeerd > 0) rijen.push(['Af: geen aansluiting op aflossingsstand (art. 3.119f)', -gediskwalificeerd, 'minus']);
+    if (box3 - gediskwalificeerd > 0) rijen.push(['Af: niet-kwalificerend deel naar box 3', -(box3 - gediskwalificeerd), 'minus']);
+    rijen.push(['Eigenwoningschuld box 1', ews, 'total']);
+    if (ewrRest > 0) rijen.push(['Resterende eigenwoningreserve', ewrRest, '']);
+    document.getElementById('out-tabel').innerHTML = rijen.map(function(r){
+      return '<tr class="' + r[2] + '"><td>' + r[0] + '</td><td>' + euro(r[1]) + '</td></tr>';
+    }).join('');
+
+    var chips = [];
+    if (staat.ewr && vervreemdingssaldo > 0 && ewrVervallen) chips.push(['ok','Eigenwoningreserve vervallen na drie jaar']);
+    if (ewr > 0) chips.push(['warn','Bijleenregeling verlaagt met ' + euro(ewr)]);
+    if (restschuld) chips.push(['','Restschuld: geen reserve, saldo blijft nihil']);
+    if (actief.length > 1) chips.push(['warn', actief.length + ' lopende reserves, eerste verval ' + vervaljaar]);
+    if (ewrRest > 0) chips.push(['stop','Reserve blijft staan: ' + euro(ewrRest)]);
+    if (partnerRuimte > 0) chips.push(['ok','Kan-bepaling benut: ' + euro(Math.min(partnerRuimte, Math.max(0, ews - Math.min(eigenBestaand, ews))))]);
+    if (staat.partner && !staat.kan) chips.push(['warn','Kan-bepaling niet toegepast']);
+    if (situatie === 'scheiding') chips.push(['warn','Overgangsrecht gehalveerd (aanname)']);
+    if (situatie === 'overlijden') chips.push(['warn','Reserve en aflossingsstand van partner vervallen']);
+    if (kewAflossing > 0) chips.push(['ok','Aflossing uit kapitaalproduct: ' + euro(kewAflossing)]);
+    if (voortgezet > 0) chips.push(['ok','Aflossingsschema voortgezet: ' + euro(voortgezet)]);
+    if (gediskwalificeerd > 0) chips.push(['stop','Geen aansluiting art. 3.119f: ' + euro(gediskwalificeerd) + ' naar box 3']);
+    if (achterJaren > 0 && herstelOk) chips.push(['warn','Achterstand herstelbaar (art. 3.119e)']);
+    if (achterstandVerlies > 0) chips.push(['stop','Achterstand niet hersteld: ' + euro(achterstandVerlies) + ' naar box 3']);
+    if (informatieVerlies > 0) chips.push(['stop','Informatieplicht art. 3.119g niet nagekomen']);
+    if (statusVerlopen) chips.push(['stop','Termijn art. 3.111 verlopen in ' + statusTot]);
+    if (bijtelling > 0) chips.push(['warn','Bijtelling tijdelijke verhuur: ' + euro(bijtelling)]);
+    if (verhuurtype === 'kamer' && !kamerOverschreden && huur > 0) chips.push(['ok','Kamerverhuur vrijgesteld']);
+    if (kamerOverschreden) chips.push(['stop','Kamerverhuurvrijstelling overschreden']);
+    if (vrijOverschreden) chips.push(['warn','Uitkering boven de resterende vrijstelling']);
+    if (sel('toedeling') !== '100' || sel('ewfaandeel') !== '100') chips.push([(sel('toedeling') !== '100' && sel('ewfaandeel') !== '100') ? 'stop' : '', 'Verdeling: ' + sel('ewfaandeel') + '% aandeel, ' + sel('toedeling') + '% toedeling']);
+    if (box3 > 0) chips.push(['stop', euro(box3) + ' naar box 3']);
+    if (val('fink') > 0) chips.push(['','Financieringskosten ' + euro(val('fink')) + ' tellen niet mee']);
+    document.getElementById('out-chips').innerHTML = chips.map(function(c){
+      return '<span class="chip ' + c[0] + '">' + c[1] + '</span>';
+    }).join('');
+
+    var rente = parse(document.getElementById('rente').value);
+    var stand = situatie === 'overlijden' ? 0 : Math.min(359, Math.max(0, parseInt(document.getElementById('aflosstand').value, 10) || 0));
+    var maanden = 360 - stand;
+    var restDeel = Math.max(0, nieuw - voortgezet);
+    var ann = annuiteit(voortgezet, rente, maanden) + annuiteit(restDeel, rente, 360);
+    set('out-annuiteit', nieuw > 0 ? euro2(ann) + ' p/m' : '—');
+    set('out-voortgezet', voortgezet > 0 ? euro(voortgezet) + ' in ' + maanden + ' mnd' : '—');
+    set('out-looptijd', nieuw > 0
+      ? (voortgezet > 0 && restDeel > 0 ? maanden + ' en 360 maanden' : (voortgezet > 0 ? maanden + ' maanden' : '360 maanden'))
+      : '—');
+
+    set('out-ewrrest', ewrRest > 0 ? euro(ewrRest) + ' · eerste verval ' + vervaljaar : (ewr > 0 ? 'Volledig benut' : '—'));
+
+    var startjaar = parseInt(document.getElementById('startjaar').value, 10) || 2013;
+    var restJaren = Math.max(0, 30 - Math.max(0, JAAR - startjaar));
+    set('out-termijn', bestaand > 0 ? (restJaren === 0 ? 'Verstreken' : restJaren + ' jaar (tot ' + (startjaar + 30) + ')') : '—');
+
+    // Art. 3.111: termijn voor een te koop staande of toekomstige woning
+    var woningstatus = sel('woningstatus');
+    var tijdelijk = woningstatus === 'tekoop' || woningstatus === 'toekomstig';
+    var statusJaar = parseInt(document.getElementById('statusjaar').value, 10) || JAAR;
+    var statusTot = statusJaar + 3;
+    var statusVerlopen = tijdelijk && JAAR > statusTot;
+    Array.prototype.forEach.call(document.querySelectorAll('.row.statusjaar'), function(r){ r.hidden = !tijdelijk; });
+    set('out-status', woningstatus === 'regulier' ? 'Bewoonde eigen woning'
+      : woningstatus === 'uitzend' ? 'Uitzendregeling'
+      : statusVerlopen ? 'Termijn verlopen in ' + statusTot
+      : 'Eigen woning tot en met ' + statusTot);
+
+    if (statusVerlopen) {
+      box3 += ews;
+      ews = 0; bestaand = 0; nieuw = 0;
+    }
+
+    var aftrekbaarDeel = restJaren === 0 ? nieuw : ews;
+    var rentelast = aftrekbaarDeel * rente / 100;
+    var ewfAandeel = parseFloat(sel('ewfaandeel')) / 100;
+    var forfaitGeldt = (woningstatus === 'regulier' || woningstatus === 'uitzend') && !statusVerlopen;
+    var ewf = forfaitGeldt ? forfait(val('woz')) * ewfAandeel : 0;
+
+    // Art. 3.113 en 3.114: verhuur
+    var verhuurtype = sel('verhuurtype');
+    var huur = val('huur');
+    Array.prototype.forEach.call(document.querySelectorAll('.row.verhuur'), function(r){ r.hidden = verhuurtype === 'geen'; });
+    var bijtelling = verhuurtype === 'tijdelijk' ? huur * 0.7 : 0;
+    var kamerGrens = 6633;
+    var kamerOverschreden = verhuurtype === 'kamer' && huur > kamerGrens;
+    ewf = ewf + bijtelling;
+    var hillen = rentelast < ewf ? (ewf - rentelast) * HILLEN : 0;
+    var saldo = ewf - rentelast - hillen;
+
+    var restBedrag = val('restschuld');
+    var restJaar = parseInt(document.getElementById('restjaar').value, 10) || 0;
+    var restBinnenPeriode = restJaar >= 2012 && restJaar <= 2017;
+    var restRestJaren = Math.max(0, restJaar + 15 - JAAR);
+    var restAftrekbaar = restBedrag > 0 && restBinnenPeriode && restRestJaren > 0;
+    var restRente = restAftrekbaar ? restBedrag * parse(document.getElementById('restrente').value) / 100 : 0;
+    set('out-restschuld', restBedrag <= 0 ? '—'
+      : !restBinnenPeriode ? 'Buiten de regeling'
+      : restRestJaren === 0 ? 'Termijn verstreken'
+      : restRestJaren + ' jaar (tot ' + (restJaar + 15) + ')');
+
+    var vrijMax = val('vrijmax');
+    var vrijRest = vrijMax > 0 ? Math.max(0, vrijMax - val('vrijbenut')) : 0;
+    var vrijOverschreden = vrijMax > 0 && kew > vrijRest;
+    set('out-vrijstelling', vrijMax <= 0 ? 'op aanvraag' : euro(vrijRest) + (vrijOverschreden ? ' — overschreden' : ''));
+
+    var b1 = [['Eigenwoningforfait', ewf - bijtelling, '']];
+    if (bijtelling > 0) b1.push(['Bij: 70% van de huuropbrengst', bijtelling, '']);
+    b1.push(['Af: aftrekbare rente box 1', -rentelast, 'minus']);
+    if (hillen > 0) b1.push(['Af: Hillen-aftrek 71,867%', -hillen, 'minus']);
+    if (restRente > 0) b1.push(['Af: rente restschuld (art. 3.120a)', -restRente, 'minus']);
+    b1.push([(saldo - restRente) < 0 ? 'Negatief saldo (aftrekpost)' : 'Belastbaar saldo', saldo - restRente, 'total']);
+    document.getElementById('out-box1').innerHTML = b1.map(function(r){
+      return '<tr class="' + r[2] + '"><td>' + r[0] + '</td><td>' + euro(r[1]) + '</td></tr>';
+    }).join('');
+    var pctWoning = parseFloat(sel('ewfaandeel'));
+    var pctToedeling = parseFloat(sel('toedeling'));
+    var pctReserve = parseFloat(sel('aandeel'));
+    var gecombineerd = pctWoning * pctToedeling / 100;
+    var dubbeleVerlaging = pctWoning < 100 && pctToedeling < 100;
+
+    var effect = document.getElementById('verdeel-effect');
+    effect.innerHTML = 'Op het forfait werkt <b>' + pctWoning + '%</b>, op het saldo daarna <b>' + pctToedeling +
+      '%</b>, samen <b>' + gecombineerd + '%</b> van het saldo. Op de eigenwoningreserve werkt <b>' + pctReserve + '%</b>.' +
+      (dubbeleVerlaging ? ' <span class="vervallen">Beide percentages staan onder 100%; dat werkt vermenigvuldigend en is meestal niet bedoeld.</span>' : '');
+
+    saldo = (saldo - restRente) * (pctToedeling / 100);
+    set('out-tarief', saldo < 0
+      ? 'Indicatief voordeel tegen het maximale aftrektarief van 35,75%: ' + euro(Math.abs(saldo) * TARIEF) + ' per jaar.'
+      : 'Het saldo is positief; er is per saldo geen aftrekpost. Bijtelling tegen het schijftarief.');
+
+    var alert = document.getElementById('out-alert');
+    var tekst;
+    if (hyp <= 0) {
+      tekst = 'Vul het hypotheekbedrag in om de splitsing te zien.';
+    } else if (eigenBestaand + partnerRuimte > ews && eigenBestaand > 0) {
+      tekst = 'De beschikbare ruimte onder het overgangsrecht (' + euro(eigenBestaand + partnerRuimte) + ') is groter dan de eigenwoningschuld. Het meerdere gaat verloren tenzij het binnen het kalenderjaar opnieuw wordt benut.';
+    } else if (dubbeleVerlaging) {
+      tekst = 'Zowel het eigendomsaandeel (' + pctWoning + '%) als de toedeling van het saldo (' + pctToedeling + '%) staat onder 100%. Die werken na elkaar, zodat ' + gecombineerd + '% van het saldo overblijft. Bedoel je een gezamenlijke woning waarbij het saldo volledig aan één partner wordt toegedeeld, zet de toedeling dan op 100%.';
+    } else if (statusVerlopen) {
+      tekst = 'De termijn van art. 3.111 liep tot en met ' + statusTot + ' en is verstreken. De woning is geen eigen woning meer, de schuld verhuist naar box 3 en de renteaftrek vervalt.';
+    } else if (kamerOverschreden) {
+      tekst = 'De huuropbrengst van ' + euro(huur) + ' overschrijdt de kamerverhuurvrijstelling van ' + euro(kamerGrens) + '. De vrijstelling is dan niet van toepassing en het verhuurde deel valt buiten de eigenwoningregeling; de tool rekent dat gevolg niet door.';
+    } else if (vrijOverschreden) {
+      tekst = 'De vrijkomende waarde van ' + euro(kew) + ' is hoger dan de resterende vrijstelling van ' + euro(vrijRest) + '. Over het rentebestanddeel in het meerdere is heffing verschuldigd; de tool berekent dat rentebestanddeel niet.';
+    } else if (informatieVerlies > 0) {
+      tekst = 'De leninggegevens van een schuld bij een familielid, de eigen bv of een buitenlandse geldverstrekker zijn niet in de aangifte opgegeven. Zonder die opgave is er geen eigenwoningschuld en valt de volledige schuld in box 3.';
+    } else if (achterstandVerlies > 0) {
+      tekst = 'De aflossingsachterstand bestaat ' + achterJaren + ' jaar en is niet tijdig hersteld. Daardoor verliest ' + euro(achterstandVerlies) + ' de status van eigenwoningschuld. Wordt de achterstand alsnog ingelopen en wordt weer aan de aflossingseis voldaan, dan kan de schuld terugkeren naar box 1.';
+    } else if (achterJaren > 0) {
+      tekst = achterJaren <= 1
+        ? 'De achterstand moet uiterlijk op 31 december van het volgende kalenderjaar zijn ingelopen. Keert een achterstand elke drie à vier jaar terug, dan is die niet incidenteel en vervalt deze mogelijkheid.'
+        : 'De achterstand bestaat langer dan een jaar. De schuld blijft alleen eigenwoningschuld zolang de betalingsproblemen zijn aangetoond, de geldverstrekker instemt en per 1 januari een nieuw ten minste annuïtair schema geldt waarmee de achterstand binnen de resterende looptijd wordt ingelopen.';
+    } else if (ewrRest > 0) {
+      tekst = 'De eigenwoningreserve is groter dan wat aan de woning is besteed. Er blijft ' + euro(ewrRest) + ' aan reserve staan, waarvan het eerste deel vervalt in ' + vervaljaar + '; die verlaagt de eigenwoningschuld bij een volgende aankoop of verbouwing, ook als die met eigen middelen wordt betaald.';
+    } else if (gediskwalificeerd > 0) {
+      tekst = 'De nieuwe schuld sluit niet aan op de aflossingsstand en de resterende looptijd van de oude schuld. Daardoor valt ' + euro(gediskwalificeerd) + ' op grond van art. 3.119f in box 3. De aflossingsstand van ' + stand + ' maanden vervalt niet en blijft beschikbaar voor een volgende eigenwoningschuld.';
+    } else if (box3 > 0) {
+      tekst = euro(box3) + ' van de financiering kwalificeert niet als eigenwoningschuld en valt in box 3. Veelvoorkomende oorzaak: meegefinancierde financieringskosten of een eigenwoningreserve die de schuld verlaagt.';
+    } else if (restJaren === 0 && bestaand > 0) {
+      tekst = 'De dertigjaarstermijn voor het bestaande deel is verstreken. De rente over ' + euro(bestaand) + ' is niet langer aftrekbaar, terwijl de schuld fiscaal in box 1 blijft.';
+    } else if (hillen > 0) {
+      tekst = 'De rente is lager dan het eigenwoningforfait. De Hillen-aftrek van ' + euro(hillen) + ' compenseert 71,867% van het verschil; dat percentage daalt elk jaar.';
+    } else {
+      tekst = 'De volledige financiering kwalificeert als eigenwoningschuld. Het nieuwe deel moet ten minste annuïtair in ' + maanden + ' maanden worden afgelost om de aftrek te behouden.';
+    }
+    alert.textContent = tekst;
+
+    laatste = [
+      'Eigenwoningschuld — indicatieve berekening ' + JAAR,
+      'Kosten verwerving, onderhoud en verbetering: ' + euro(kosten),
+      'Eigenwoningreserve: ' + euro(ewr),
+      'Resterende eigenwoningreserve: ' + euro(ewrRest) + (ewrRest > 0 ? ', eerste verval ' + vervaljaar : ''),
+      'Maximale eigenwoningschuld: ' + euro(maxEws),
+      'Hypotheek: ' + euro(hyp),
+      'Aflossing uit KEW, SEW of BEW: ' + euro(kewAflossing),
+      'Eigenwoningschuld box 1: ' + euro(ews),
+      '  waarvan bestaand (art. 10bis.1): ' + euro(bestaand),
+      '  waarvan nieuw (art. 3.119c): ' + euro(nieuw),
+      'Schuld box 3: ' + euro(box3),
+      'Voortgezet deel (art. 3.119f): ' + (voortgezet > 0 ? euro(voortgezet) + ' in ' + maanden + ' maanden' : 'n.v.t.'),
+      'Minimale maandaflossing nieuw deel: ' + (nieuw > 0 ? euro2(ann) : 'n.v.t.'),
+      'Eigenwoningforfait: ' + euro(ewf),
+      'Aftrekbare rente box 1: ' + euro(rentelast),
+      'Hillen-aftrek: ' + euro(hillen),
+      'Rente restschuld (art. 3.120a): ' + euro(restRente),
+      'Bijtelling verhuur: ' + euro(bijtelling),
+      'Saldo inkomsten eigen woning (na toedeling ' + sel('toedeling') + '%): ' + euro(saldo),
+      'Indicatie, geen advies in de zin van de Wft en geen fiscaal advies.'
+    ].join('\n');
+  }
+
+  voegReserveToe('', JAAR - 2);
+  reken();
+})();
+</script>
+</body>
+</html>
