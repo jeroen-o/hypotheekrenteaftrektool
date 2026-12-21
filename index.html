@@ -656,56 +656,24 @@ footer p{margin:0 0 8px}
       }
     }
 
-    set('out-ews', euro(ews));
-    set('out-bestaand', euro(bestaand));
-    set('out-nieuw', euro(nieuw));
-    set('out-box3', euro(box3));
-    set('out-ews-note', ewsBruto < maxEws
-      ? 'Ruimte onbenut: maximaal ' + euro(maxEws) + ' op grond van art. 3.119a'
-      : 'Maximum benut: ' + euro(maxEws));
+    // Art. 3.111: termijn voor een te koop staande of toekomstige woning
+    var woningstatus = sel('woningstatus');
+    var tijdelijk = woningstatus === 'tekoop' || woningstatus === 'toekomstig';
+    var statusJaar = parseInt(document.getElementById('statusjaar').value, 10) || JAAR;
+    var statusTot = statusJaar + 3;
+    var statusVerlopen = tijdelijk && JAAR > statusTot;
+    Array.prototype.forEach.call(document.querySelectorAll('.row.statusjaar'), function(r){ r.hidden = !tijdelijk; });
+    set('out-status', woningstatus === 'regulier' ? 'Bewoonde eigen woning'
+      : woningstatus === 'uitzend' ? 'Uitzendregeling'
+      : statusVerlopen ? 'Termijn verlopen in ' + statusTot
+      : 'Eigen woning tot en met ' + statusTot);
 
-    var rijen = [['Kosten verwerving, onderhoud en verbetering', kosten, '']];
-    if (ewr > 0) rijen.push(['Af: eigenwoningreserve', -ewr, 'minus']);
-    rijen.push(['Maximale eigenwoningschuld', maxEws, 'total']);
-    rijen.push(['Op te nemen hypotheek', hyp, '']);
-    if (kewAflossing > 0) rijen.push(['Af: aflossing uit KEW, SEW of BEW', -kewAflossing, 'minus']);
-    if (achterstandVerlies > 0) rijen.push(['Af: aflossingsachterstand (art. 3.119e)', -achterstandVerlies, 'minus']);
-    if (informatieVerlies > 0) rijen.push(['Af: informatieplicht niet nagekomen (art. 3.119g)', -informatieVerlies, 'minus']);
-    if (gediskwalificeerd > 0) rijen.push(['Af: geen aansluiting op aflossingsstand (art. 3.119f)', -gediskwalificeerd, 'minus']);
-    if (box3 - gediskwalificeerd > 0) rijen.push(['Af: niet-kwalificerend deel naar box 3', -(box3 - gediskwalificeerd), 'minus']);
-    rijen.push(['Eigenwoningschuld box 1', ews, 'total']);
-    if (ewrRest > 0) rijen.push(['Resterende eigenwoningreserve', ewrRest, '']);
-    document.getElementById('out-tabel').innerHTML = rijen.map(function(r){
-      return '<tr class="' + r[2] + '"><td>' + r[0] + '</td><td>' + euro(r[1]) + '</td></tr>';
-    }).join('');
-
-    var chips = [];
-    if (staat.ewr && vervreemdingssaldo > 0 && ewrVervallen) chips.push(['ok','Eigenwoningreserve vervallen na drie jaar']);
-    if (ewr > 0) chips.push(['warn','Bijleenregeling verlaagt met ' + euro(ewr)]);
-    if (restschuld) chips.push(['','Restschuld: geen reserve, saldo blijft nihil']);
-    if (actief.length > 1) chips.push(['warn', actief.length + ' lopende reserves, eerste verval ' + vervaljaar]);
-    if (ewrRest > 0) chips.push(['stop','Reserve blijft staan: ' + euro(ewrRest)]);
-    if (partnerRuimte > 0) chips.push(['ok','Kan-bepaling benut: ' + euro(Math.min(partnerRuimte, Math.max(0, ews - Math.min(eigenBestaand, ews))))]);
-    if (staat.partner && !staat.kan) chips.push(['warn','Kan-bepaling niet toegepast']);
-    if (situatie === 'scheiding') chips.push(['warn','Overgangsrecht gehalveerd (aanname)']);
-    if (situatie === 'overlijden') chips.push(['warn','Reserve en aflossingsstand van partner vervallen']);
-    if (kewAflossing > 0) chips.push(['ok','Aflossing uit kapitaalproduct: ' + euro(kewAflossing)]);
-    if (voortgezet > 0) chips.push(['ok','Aflossingsschema voortgezet: ' + euro(voortgezet)]);
-    if (gediskwalificeerd > 0) chips.push(['stop','Geen aansluiting art. 3.119f: ' + euro(gediskwalificeerd) + ' naar box 3']);
-    if (achterJaren > 0 && herstelOk) chips.push(['warn','Achterstand herstelbaar (art. 3.119e)']);
-    if (achterstandVerlies > 0) chips.push(['stop','Achterstand niet hersteld: ' + euro(achterstandVerlies) + ' naar box 3']);
-    if (informatieVerlies > 0) chips.push(['stop','Informatieplicht art. 3.119g niet nagekomen']);
-    if (statusVerlopen) chips.push(['stop','Termijn art. 3.111 verlopen in ' + statusTot]);
-    if (bijtelling > 0) chips.push(['warn','Bijtelling tijdelijke verhuur: ' + euro(bijtelling)]);
-    if (verhuurtype === 'kamer' && !kamerOverschreden && huur > 0) chips.push(['ok','Kamerverhuur vrijgesteld']);
-    if (kamerOverschreden) chips.push(['stop','Kamerverhuurvrijstelling overschreden']);
-    if (vrijOverschreden) chips.push(['warn','Uitkering boven de resterende vrijstelling']);
-    if (sel('toedeling') !== '100' || sel('ewfaandeel') !== '100') chips.push([(sel('toedeling') !== '100' && sel('ewfaandeel') !== '100') ? 'stop' : '', 'Verdeling: ' + sel('ewfaandeel') + '% aandeel, ' + sel('toedeling') + '% toedeling']);
-    if (box3 > 0) chips.push(['stop', euro(box3) + ' naar box 3']);
-    if (val('fink') > 0) chips.push(['','Financieringskosten ' + euro(val('fink')) + ' tellen niet mee']);
-    document.getElementById('out-chips').innerHTML = chips.map(function(c){
-      return '<span class="chip ' + c[0] + '">' + c[1] + '</span>';
-    }).join('');
+    var statusVerlies = 0;
+    if (statusVerlopen) {
+      statusVerlies = ews;
+      box3 += ews;
+      ews = 0; bestaand = 0; nieuw = 0;
+    }
 
     var rente = parse(document.getElementById('rente').value);
     var stand = situatie === 'overlijden' ? 0 : Math.min(359, Math.max(0, parseInt(document.getElementById('aflosstand').value, 10) || 0));
@@ -723,23 +691,6 @@ footer p{margin:0 0 8px}
     var startjaar = parseInt(document.getElementById('startjaar').value, 10) || 2013;
     var restJaren = Math.max(0, 30 - Math.max(0, JAAR - startjaar));
     set('out-termijn', bestaand > 0 ? (restJaren === 0 ? 'Verstreken' : restJaren + ' jaar (tot ' + (startjaar + 30) + ')') : '—');
-
-    // Art. 3.111: termijn voor een te koop staande of toekomstige woning
-    var woningstatus = sel('woningstatus');
-    var tijdelijk = woningstatus === 'tekoop' || woningstatus === 'toekomstig';
-    var statusJaar = parseInt(document.getElementById('statusjaar').value, 10) || JAAR;
-    var statusTot = statusJaar + 3;
-    var statusVerlopen = tijdelijk && JAAR > statusTot;
-    Array.prototype.forEach.call(document.querySelectorAll('.row.statusjaar'), function(r){ r.hidden = !tijdelijk; });
-    set('out-status', woningstatus === 'regulier' ? 'Bewoonde eigen woning'
-      : woningstatus === 'uitzend' ? 'Uitzendregeling'
-      : statusVerlopen ? 'Termijn verlopen in ' + statusTot
-      : 'Eigen woning tot en met ' + statusTot);
-
-    if (statusVerlopen) {
-      box3 += ews;
-      ews = 0; bestaand = 0; nieuw = 0;
-    }
 
     var aftrekbaarDeel = restJaren === 0 ? nieuw : ews;
     var rentelast = aftrekbaarDeel * rente / 100;
@@ -773,6 +724,59 @@ footer p{margin:0 0 8px}
     var vrijRest = vrijMax > 0 ? Math.max(0, vrijMax - val('vrijbenut')) : 0;
     var vrijOverschreden = vrijMax > 0 && kew > vrijRest;
     set('out-vrijstelling', vrijMax <= 0 ? 'op aanvraag' : euro(vrijRest) + (vrijOverschreden ? ' — overschreden' : ''));
+
+    set('out-ews', euro(ews));
+    set('out-bestaand', euro(bestaand));
+    set('out-nieuw', euro(nieuw));
+    set('out-box3', euro(box3));
+    set('out-ews-note', ewsBruto < maxEws
+      ? 'Ruimte onbenut: maximaal ' + euro(maxEws) + ' op grond van art. 3.119a'
+      : 'Maximum benut: ' + euro(maxEws));
+
+    var rijen = [['Kosten verwerving, onderhoud en verbetering', kosten, '']];
+    if (ewr > 0) rijen.push(['Af: eigenwoningreserve', -ewr, 'minus']);
+    rijen.push(['Maximale eigenwoningschuld', maxEws, 'total']);
+    rijen.push(['Op te nemen hypotheek', hyp, '']);
+    if (kewAflossing > 0) rijen.push(['Af: aflossing uit KEW, SEW of BEW', -kewAflossing, 'minus']);
+    if (achterstandVerlies > 0) rijen.push(['Af: aflossingsachterstand (art. 3.119e)', -achterstandVerlies, 'minus']);
+    if (informatieVerlies > 0) rijen.push(['Af: informatieplicht niet nagekomen (art. 3.119g)', -informatieVerlies, 'minus']);
+    if (gediskwalificeerd > 0) rijen.push(['Af: geen aansluiting op aflossingsstand (art. 3.119f)', -gediskwalificeerd, 'minus']);
+    if (statusVerlies > 0) rijen.push(['Af: termijn art. 3.111 verlopen', -statusVerlies, 'minus']);
+    var overigBox3 = box3 - gediskwalificeerd - achterstandVerlies - informatieVerlies - statusVerlies;
+    if (overigBox3 > 0) rijen.push(['Af: niet-kwalificerend deel naar box 3', -overigBox3, 'minus']);
+    rijen.push(['Eigenwoningschuld box 1', ews, 'total']);
+    if (ewrRest > 0) rijen.push(['Resterende eigenwoningreserve', ewrRest, '']);
+    document.getElementById('out-tabel').innerHTML = rijen.map(function(r){
+      return '<tr class="' + r[2] + '"><td>' + r[0] + '</td><td>' + euro(r[1]) + '</td></tr>';
+    }).join('');
+
+    var chips = [];
+    if (staat.ewr && vervreemdingssaldo > 0 && ewrVervallen) chips.push(['ok','Eigenwoningreserve vervallen na drie jaar']);
+    if (ewr > 0) chips.push(['warn','Bijleenregeling verlaagt met ' + euro(ewr)]);
+    if (restschuld) chips.push(['','Restschuld: geen reserve, saldo blijft nihil']);
+    if (actief.length > 1) chips.push(['warn', actief.length + ' lopende reserves, eerste verval ' + vervaljaar]);
+    if (ewrRest > 0) chips.push(['stop','Reserve blijft staan: ' + euro(ewrRest)]);
+    if (partnerRuimte > 0) chips.push(['ok','Kan-bepaling benut: ' + euro(Math.min(partnerRuimte, Math.max(0, ews - Math.min(eigenBestaand, ews))))]);
+    if (staat.partner && !staat.kan) chips.push(['warn','Kan-bepaling niet toegepast']);
+    if (situatie === 'scheiding') chips.push(['warn','Overgangsrecht gehalveerd (aanname)']);
+    if (situatie === 'overlijden') chips.push(['warn','Reserve en aflossingsstand van partner vervallen']);
+    if (kewAflossing > 0) chips.push(['ok','Aflossing uit kapitaalproduct: ' + euro(kewAflossing)]);
+    if (voortgezet > 0) chips.push(['ok','Aflossingsschema voortgezet: ' + euro(voortgezet)]);
+    if (gediskwalificeerd > 0) chips.push(['stop','Geen aansluiting art. 3.119f: ' + euro(gediskwalificeerd) + ' naar box 3']);
+    if (achterJaren > 0 && herstelOk) chips.push(['warn','Achterstand herstelbaar (art. 3.119e)']);
+    if (achterstandVerlies > 0) chips.push(['stop','Achterstand niet hersteld: ' + euro(achterstandVerlies) + ' naar box 3']);
+    if (informatieVerlies > 0) chips.push(['stop','Informatieplicht art. 3.119g niet nagekomen']);
+    if (statusVerlopen) chips.push(['stop','Termijn art. 3.111 verlopen in ' + statusTot]);
+    if (bijtelling > 0) chips.push(['warn','Bijtelling tijdelijke verhuur: ' + euro(bijtelling)]);
+    if (verhuurtype === 'kamer' && !kamerOverschreden && huur > 0) chips.push(['ok','Kamerverhuur vrijgesteld']);
+    if (kamerOverschreden) chips.push(['stop','Kamerverhuurvrijstelling overschreden']);
+    if (vrijOverschreden) chips.push(['warn','Uitkering boven de resterende vrijstelling']);
+    if (sel('toedeling') !== '100' || sel('ewfaandeel') !== '100') chips.push([(sel('toedeling') !== '100' && sel('ewfaandeel') !== '100') ? 'stop' : '', 'Verdeling: ' + sel('ewfaandeel') + '% aandeel, ' + sel('toedeling') + '% toedeling']);
+    if (box3 > 0) chips.push(['stop', euro(box3) + ' naar box 3']);
+    if (val('fink') > 0) chips.push(['','Financieringskosten ' + euro(val('fink')) + ' tellen niet mee']);
+    document.getElementById('out-chips').innerHTML = chips.map(function(c){
+      return '<span class="chip ' + c[0] + '">' + c[1] + '</span>';
+    }).join('');
 
     var b1 = [['Eigenwoningforfait', ewf - bijtelling, '']];
     if (bijtelling > 0) b1.push(['Bij: 70% van de huuropbrengst', bijtelling, '']);
