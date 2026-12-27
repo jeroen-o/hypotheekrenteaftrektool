@@ -406,7 +406,16 @@ footer p{margin:0 0 8px}
             <select id="aandeel"><option value="100">100%</option><option value="50">50% (partners)</option></select>
           </div>
           <div class="row"><label for="toedeling">Toedeling gezamenlijk saldo aan belastingplichtige (%)<span class="hint">Art. 2.17 — vrije verdeling tussen fiscale partners; het restant gaat naar de partner</span></label><input type="number" id="toedeling" min="0" max="100" step="1" value="100"></div>
-          <div class="row partner"><label for="ewspartner">Eigenwoningschuld partner<span class="hint">Eigen deel van de partner in de schuld op dezelfde woning; leeg = geen eigen schuld</span></label><input type="text" class="euro" id="ewspartner" inputmode="numeric" placeholder="0"></div>
+          <div class="row partner"><label for="ewspartner">Lening partner<span class="hint">Eigen deel van de partner in de lening op dezelfde woning; leeg = geen eigen schuld</span></label><input type="text" class="euro" id="ewspartner" inputmode="numeric" placeholder="0"></div>
+          <div class="row partner"><label for="kostenpartner">Kosten van de woning, deel partner<span class="hint">Art. 3.119a lid 2 — leeg = afgeleid van de kosten in kaart 1 naar het eigendomsaandeel van de partner</span></label><input type="text" class="euro" id="kostenpartner" inputmode="numeric" placeholder="afgeleid"></div>
+          <div class="row partner"><label for="ewrpartnereigen">Eigenwoningreserve partner op eigen deel<span class="hint">Art. 3.119a lid 3 — verlaagt de maximale eigenwoningschuld van de partner</span></label><input type="text" class="euro" id="ewrpartnereigen" inputmode="numeric" placeholder="0"></div>
+          <div class="row partner"><label for="bewspartner">Bestaande eigenwoningschuld partner<span class="hint">Art. 10bis.1 — eigen overgangsrecht van de partner, zonder aflossingseis; zelfde startjaar als in kaart 4a</span></label><input type="text" class="euro" id="bewspartner" inputmode="numeric" placeholder="0"></div>
+          <div class="row partner"><label>Lost de partner het nieuwe deel annuïtair af?<span class="hint">Art. 3.119a lid 1 b en c — zonder aflossing gaat het nieuwe deel naar box 3</span></label>
+            <div class="toggle" id="aflospartner" role="group">
+              <button type="button" data-v="1" aria-pressed="true">Ja</button>
+              <button type="button" data-v="0" aria-pressed="false">Nee</button>
+            </div>
+          </div>
           <div class="row partner"><label for="rentepartner">Rentepercentage schuld partner<span class="hint">Leeg = gelijk aan het rentepercentage in kaart 3</span></label><input type="text" id="rentepartner" inputmode="decimal" value=""></div>
           <div class="row partner"><label for="inkomen">Inkomen box 1 belastingplichtige<span class="hint">Belastbaar inkomen uit werk en woning vóór het saldo eigen woning</span></label><input type="text" class="euro" id="inkomen" inputmode="numeric" placeholder="0"></div>
           <div class="row partner"><label for="inkomenpartner">Inkomen box 1 partner<span class="hint">Idem voor de partner; nodig voor het belastingeffect per persoon</span></label><input type="text" class="euro" id="inkomenpartner" inputmode="numeric" placeholder="0"></div>
@@ -525,8 +534,8 @@ footer p{margin:0 0 8px}
   <footer>
     <p><strong>Compliance.</strong> Deze rekentool geeft een fiscale indicatie op basis van ingevoerde gegevens en is geen advies in de zin van de Wft en geen fiscaal advies.</p>
     <p><strong>Peildatum.</strong> Tarieven en bedragen zijn op 21 december 2026 gecontroleerd aan de hand van publicaties van de Belastingdienst en de Rijksoverheid. De cijfers voor 2026 zijn definitief. De cijfers voor 2027 zijn voorlopig: het aftrektarief van 38,02% volgt de publicatie van de Rijksoverheid van 16 december 2026 (het wetsvoorstel noemde 38,16%), de forfaitgrens van € 1.360.000 en de Hillen-aftrek van 67,067% volgen het Belastingplan 2027, en voor de kamerverhuurvrijstelling 2027 is het bedrag van 2026 aangehouden omdat het nieuwe bedrag nog niet is gepubliceerd.</p>
-    <p><strong>Wat de tool wel meeneemt:</strong> het eigenwoningforfait en de Hillen-aftrek van het gekozen belastingjaar (art. 3.112 en 3.123a), de begrenzing van de schuld op de kosten van de woning, verminderd met de eigenwoningreserve en een schenking met verhoogde vrijstelling (art. 3.119a lid 2 en 3), de verlaging met de eigenwoningreserve van de partner (art. 3.119a lid 4), meegefinancierde financieringskosten naar rato van het box 1-deel (art. 3.119a lid 2 c) en de aftrek van die kosten (art. 3.120 lid 1 b), het vervreemdingssaldo en het verval van de reserve na drie jaar, ook bij een negatief saldo (art. 3.119aa), de voortzetting van het aflossingsschema (art. 3.119c lid 3 en 3.119d), het renteaftrekverleden van eerdere schulden (art. 3.119a lid 6 e en lid 7), de evenredige toerekening van een aflossing op een gemengde lening, de herstelregelingen bij een aflossingsachterstand (art. 3.119e), de informatieplicht (art. 3.119g), de restschuldregeling (art. 3.120a), de bestaande eigenwoningschuld met de dertigjaarstermijn en de kan-bepaling voor partners (art. 10bis.1 en 10bis.10), de herkomst van het overgangsrecht bij aflossing, verhuur, terugkeer en twee gelijktijdige eigen woningen (art. 10bis.1 lid 3, 5 en 6), rente en forfait van de eerste woning tijdens een dubbele periode, leegstand zonder verkoopbestemming (art. 3.111 lid 2), de overgang van het overgangsrecht bij overlijden (art. 10bis.1 lid 7), de termijnen van art. 3.111 lid 2 tot en met 5, de partner als tweede belastingplichtige met een eigen schuld, de gezamenlijke Hillen-aftrek (art. 3.123a lid 3) en het belastingeffect per partner bij de gekozen verdeling (art. 2.10 en 2.17), rente en forfait naar tijdsgelang bij een deel van het jaar, het verhoogde forfait bij de uitzendregeling (art. 3.112 lid 5), de verhuurregelingen van art. 3.113 en 3.114, de vrijstelling voor een kapitaalverzekering (art. 10bis.6) en de inkorting van het overgangsrecht na een vrijgestelde uitkering (art. 10bis.11) en de vrije verdeling tussen partners (art. 2.17).</p>
-    <p><strong>Wat de tool niet meeneemt:</strong> heffingskortingen, toeslagen, het tarief voor AOW-gerechtigden en overige aftrekposten bij het belastingeffect per partner, de toets of de schuld van de partner zelf eigenwoningschuld is, de tegemoetkoming bij een gezamenlijk aangegane schuld (art. 3.119a lid 10), de afname van de reserve bij de partner zelf en de verwerking van de verlaging in een later vervreemdingssaldo (art. 3.119aa lid 1 en lid 2 b), de beperking bij verkrijging van de woning van de partner (art. 3.119a lid 6 b), schulden aan de partner, de schuld aan een aannemer of projectontwikkelaar (art. 3.119a lid 5), de herberekening wanneer twee woningen tegelijk eigen woning zijn en er één wordt verkocht (art. 3.119f lid 4 en art. 10bis.1 lid 5 en 6), het maximum voor afsluitprovisie (art. 3.120 lid 5), de goedkeuringen uit het besluit eigenwoningrente, en de werkelijke toerekening van het overgangsrecht bij echtscheiding, die van de verdeling en de draagplicht afhangt. De 50% bij echtscheiding is een rekenaanname, geen wettelijk vast percentage. De wet schrijft geen volgorde voor waarin bestedingen op meerdere reserves worden afgeboekt; de tool biedt die als keuze aan. Bij overschrijding van de kamerverhuurvrijstelling en bij een uitkering boven de resterende vrijstelling signaleert de tool het gevolg zonder het door te rekenen; het rentebestanddeel in een kapitaaluitkering wordt niet bepaald. De rente over een restschuld is als aparte aftrekpost opgenomen; de samenloop daarvan met de Hillen-aftrek is niet gemodelleerd. Het maximale aftrektarief bedraagt <span id="tarief-tekst"></span>; wie alleen in de eerste schijf valt, trekt af tegen een lager tarief. Leg de werkelijke schuldsplitsing vast in het klantdossier en gebruik deze uitkomst niet als onderbouwing richting klant of geldverstrekker zonder eigen controle.</p>
+    <p><strong>Wat de tool wel meeneemt:</strong> het eigenwoningforfait en de Hillen-aftrek van het gekozen belastingjaar (art. 3.112 en 3.123a), de begrenzing van de schuld op de kosten van de woning, verminderd met de eigenwoningreserve en een schenking met verhoogde vrijstelling (art. 3.119a lid 2 en 3), de verlaging met de eigenwoningreserve van de partner (art. 3.119a lid 4), meegefinancierde financieringskosten naar rato van het box 1-deel (art. 3.119a lid 2 c) en de aftrek van die kosten (art. 3.120 lid 1 b), het vervreemdingssaldo en het verval van de reserve na drie jaar, ook bij een negatief saldo (art. 3.119aa), de voortzetting van het aflossingsschema (art. 3.119c lid 3 en 3.119d), het renteaftrekverleden van eerdere schulden (art. 3.119a lid 6 e en lid 7), de evenredige toerekening van een aflossing op een gemengde lening, de herstelregelingen bij een aflossingsachterstand (art. 3.119e), de informatieplicht (art. 3.119g), de restschuldregeling (art. 3.120a), de bestaande eigenwoningschuld met de dertigjaarstermijn en de kan-bepaling voor partners (art. 10bis.1 en 10bis.10), de herkomst van het overgangsrecht bij aflossing, verhuur, terugkeer en twee gelijktijdige eigen woningen (art. 10bis.1 lid 3, 5 en 6), rente en forfait van de eerste woning tijdens een dubbele periode, leegstand zonder verkoopbestemming (art. 3.111 lid 2), de overgang van het overgangsrecht bij overlijden (art. 10bis.1 lid 7), de termijnen van art. 3.111 lid 2 tot en met 5, de partner als tweede belastingplichtige met een eigen schuld die wordt getoetst aan de kosten van diens deel, de eigenwoningreserve, het overgangsrecht en de aflossingseis, de gezamenlijke Hillen-aftrek (art. 3.123a lid 3) en het belastingeffect per partner bij de gekozen verdeling (art. 2.10 en 2.17), rente en forfait naar tijdsgelang bij een deel van het jaar, het verhoogde forfait bij de uitzendregeling (art. 3.112 lid 5), de verhuurregelingen van art. 3.113 en 3.114, de vrijstelling voor een kapitaalverzekering (art. 10bis.6) en de inkorting van het overgangsrecht na een vrijgestelde uitkering (art. 10bis.11) en de vrije verdeling tussen partners (art. 2.17).</p>
+    <p><strong>Wat de tool niet meeneemt:</strong> heffingskortingen, toeslagen, het tarief voor AOW-gerechtigden en overige aftrekposten bij het belastingeffect per partner, voor de schuld van de partner: financieringskosten, renteaftrekverleden, een eigen startjaar voor de dertigjaarstermijn en de reserve van de belastingplichtige (art. 3.119a lid 4), de tegemoetkoming bij een gezamenlijk aangegane schuld (art. 3.119a lid 10), de afname van de reserve bij de partner zelf en de verwerking van de verlaging in een later vervreemdingssaldo (art. 3.119aa lid 1 en lid 2 b), de beperking bij verkrijging van de woning van de partner (art. 3.119a lid 6 b), schulden aan de partner, de schuld aan een aannemer of projectontwikkelaar (art. 3.119a lid 5), de herberekening wanneer twee woningen tegelijk eigen woning zijn en er één wordt verkocht (art. 3.119f lid 4 en art. 10bis.1 lid 5 en 6), het maximum voor afsluitprovisie (art. 3.120 lid 5), de goedkeuringen uit het besluit eigenwoningrente, en de werkelijke toerekening van het overgangsrecht bij echtscheiding, die van de verdeling en de draagplicht afhangt. De 50% bij echtscheiding is een rekenaanname, geen wettelijk vast percentage. De wet schrijft geen volgorde voor waarin bestedingen op meerdere reserves worden afgeboekt; de tool biedt die als keuze aan. Bij overschrijding van de kamerverhuurvrijstelling en bij een uitkering boven de resterende vrijstelling signaleert de tool het gevolg zonder het door te rekenen; het rentebestanddeel in een kapitaaluitkering wordt niet bepaald. De rente over een restschuld is als aparte aftrekpost opgenomen; de samenloop daarvan met de Hillen-aftrek is niet gemodelleerd. Het maximale aftrektarief bedraagt <span id="tarief-tekst"></span>; wie alleen in de eerste schijf valt, trekt af tegen een lager tarief. Leg de werkelijke schuldsplitsing vast in het klantdossier en gebruik deze uitkomst niet als onderbouwing richting klant of geldverstrekker zonder eigen controle.</p>
   </footer>
 </div>
 
@@ -602,7 +611,7 @@ footer p{margin:0 0 8px}
     var b = e.target.closest('button'); if (b) kiesJaar(+b.dataset.jaar);
   });
 
-  var staat = { ewr:true, partner:true, kan:true, aansluiting:true, capaciteit:false, nieuwschema:false, uitstel:false, fout:false, finkmee:true, eerstenog:true, familiebank:false, opgegeven:true };
+  var staat = { aflospartner: true, ewr:true, partner:true, kan:true, aansluiting:true, capaciteit:false, nieuwschema:false, uitstel:false, fout:false, finkmee:true, eerstenog:true, familiebank:false, opgegeven:true };
   var schakelaars = {};
   function zetSchakelaar(id, aan){
     var sch = schakelaars[id], tg = document.getElementById(id);
@@ -628,6 +637,7 @@ footer p{margin:0 0 8px}
   koppelToggle('nieuwschema','nieuwschema',null);
   koppelToggle('uitstel','uitstel',null);
   koppelToggle('fout','fout',null);
+  koppelToggle('aflospartner','aflospartner');
   koppelToggle('finkmee','finkmee',null);
   koppelToggle('eerstenog','eerstenog',null);
   koppelToggle('familiebank','familiebank',null);
@@ -637,7 +647,7 @@ footer p{margin:0 0 8px}
     if (e.target.matches('select')) reken();
   });
 
-  var LEEG = { ewr:false, partner:false, kan:true, aansluiting:true, capaciteit:false, nieuwschema:false, uitstel:false, fout:false, finkmee:true, eerstenog:true, familiebank:false, opgegeven:true };
+  var LEEG = { aflospartner:true, ewr:false, partner:false, kan:true, aansluiting:true, capaciteit:false, nieuwschema:false, uitstel:false, fout:false, finkmee:true, eerstenog:true, familiebank:false, opgegeven:true };
   function maakLeeg(){
     Array.prototype.forEach.call(document.querySelectorAll('input[type=text]'), function(i){ if (!i.closest('.adviseur')) i.value = ''; });
     Array.prototype.forEach.call(document.querySelectorAll('input[type=number]'), function(i){ i.value = i.defaultValue; });
@@ -1253,11 +1263,23 @@ footer p{margin:0 0 8px}
     var finkAftrek = hyp > 0 ? fink * Math.min(1, ews / hyp) : 0;
     var kostenAftrek = rentelast + finkAftrek + rente1;
     // Partner als tweede belastingplichtige: eigen aandeel in forfait en eigen schuld (art. 2.17 lid 5, art. 3.123a lid 3)
-    var ewfP = 0, renteP = 0, ewsPartner = 0;
+    var ewfP = 0, renteP = 0, ewsPartner = 0, leningP = 0, kostenP = 0, kostenPAfgeleid = false, ewrPE = 0, maxP = 0, bestaandP = 0, nieuwP = 0, geenAflosP = 0, box3P = 0, annP = 0;
     if (staat.partner) {
-      ewsPartner = val('ewspartner');
+      // Toets van de schuld van de partner: kosten (lid 2), reserve (lid 3), overgangsrecht (art. 10bis.1) en aflossingseis (lid 1)
+      leningP = val('ewspartner');
       var rP = document.getElementById('rentepartner').value.trim() === '' ? rente : parse(document.getElementById('rentepartner').value);
-      renteP = statusVerlopen ? 0 : ewsPartner * rP / 100 * fJaar;
+      kostenPAfgeleid = document.getElementById('kostenpartner').value.trim() === '';
+      kostenP = kostenPAfgeleid ? (ewfAandeel < 1 ? kosten * (1 - ewfAandeel) / ewfAandeel : 0) : val('kostenpartner');
+      ewrPE = Math.min(val('ewrpartnereigen'), kostenP);
+      maxP = Math.max(0, kostenP - ewrPE);
+      var ewsP0 = Math.min(leningP, maxP);
+      bestaandP = Math.min(val('bewspartner'), ewsP0);
+      nieuwP = ewsP0 - bestaandP;
+      if (!staat.aflospartner) { geenAflosP = nieuwP; nieuwP = 0; }
+      ewsPartner = statusVerlopen ? 0 : bestaandP + nieuwP;
+      box3P = leningP - ewsPartner;
+      annP = annuiteit(nieuwP, rP, 360);
+      renteP = statusVerlopen ? 0 : ((restJaren === 0 ? 0 : bestaandP) + nieuwP) * rP / 100 * fJaar;
       ewfP = forfaitGeldt ? (woningstatus === 'uitzend' ? forfaitUitzend(val('woz')) : forfait(val('woz'))) * (1 - ewfAandeel) * mndJaar / 12 : 0;
     }
     var ewfEigen = ewf, kostenEigen = kostenAftrek;
@@ -1321,7 +1343,8 @@ footer p{margin:0 0 8px}
     if (lid5 > 0) chips.push([staat.eerstenog || eigenBestaand >= lid5 ? 'ok' : 'warn', staat.eerstenog ? 'Overgangsrecht via art. 10bis.1 lid 5' : 'Na art. 10bis.1 lid 6: ' + euro(eigenBestaand) + ' bestaand']);
     if (rente1 > 0) chips.push(['ok','Eerste woning: rente ' + euro(rente1) + (eersteBewoond ? ', forfait ' + euro(ewf1) : ', forfait nihil')]);
     if (eersteVerlopen) chips.push(['stop','Eerste woning: termijn art. 3.111 lid 2 verlopen']);
-    if (ewsPartner > 0) chips.push(['','Schuld partner ' + euro(ewsPartner) + ' meegerekend']);
+    if (ewsPartner > 0) chips.push(['','Eigenwoningschuld partner ' + euro(ewsPartner) + ' meegerekend']);
+    if (box3P > 0) chips.push(['warn','Partner: ' + euro(box3P) + ' naar box 3']);
     if (mndJaar < 12) chips.push(['','Saldo over ' + mndJaar + ' maanden']);
     if (leegMnd > 0) chips.push(['warn', leegMnd + ' mnd leegstand zonder renteaftrek']);
     if (ingekort) chips.push(['warn','Overgangsrecht ingekort tot ' + euro(inkortGrens) + ' (art. 10bis.11)']);
@@ -1402,9 +1425,19 @@ footer p{margin:0 0 8px}
     var partnerRegels = [];
     if (staat.partner) {
       var fA = pctToedeling / 100;
-      var pr = [['Gezamenlijk saldo inkomsten eigen woning', saldoTotaal, ''],
+      var pr = [];
+      if (leningP > 0) {
+        pr.push(['Lening partner', leningP, '']);
+        pr.push(['Kosten van de woning, deel partner' + (kostenPAfgeleid ? ' (afgeleid)' : ''), kostenP, '']);
+        if (ewrPE > 0) pr.push(['Af: eigenwoningreserve partner (art. 3.119a lid 3)', -ewrPE, 'minus']);
+        pr.push(['Eigenwoningschuld partner box 1', ewsPartner, 'total']);
+        if (bestaandP > 0 && ewsPartner > 0) pr.push(['waarvan bestaand (art. 10bis.1)', bestaandP, '']);
+        if (nieuwP > 0 && ewsPartner > 0) pr.push(['waarvan nieuw (art. 3.119c)', nieuwP, '']);
+        if (box3P > 0) pr.push(['Schuld partner box 3', box3P, '']);
+      }
+      pr = pr.concat([['Gezamenlijk saldo inkomsten eigen woning', saldoTotaal, ''],
         ['Toegerekend aan belastingplichtige (' + pctToedeling + '%)', saldoTotaal * fA, ''],
-        ['Toegerekend aan partner (' + (100 - pctToedeling) + '%)', saldoTotaal * (1 - fA), '']];
+        ['Toegerekend aan partner (' + (100 - pctToedeling) + '%)', saldoTotaal * (1 - fA), '']]);
       var partnerTekst;
       if (inkA > 0 || inkB > 0) {
         var eA = belastingEffect(inkA, fA), eB = belastingEffect(inkB, 1 - fA), eTot = eA + eB;
@@ -1429,8 +1462,10 @@ footer p{margin:0 0 8px}
       document.getElementById('out-partner').innerHTML = pr.map(function(r){
         return '<tr class="' + r[2] + '"><td>' + r[0] + '</td><td>' + euro(Math.abs(r[1]) < 0.5 ? 0 : r[1]) + '</td></tr>';
       }).join('');
+      if (nieuwP > 0 && ewsPartner > 0) partnerTekst = 'Minimale maandaflossing nieuw deel partner: ' + euro2(annP) + ' (annuïtair in 360 maanden). ' + partnerTekst;
       set('out-partnertekst', partnerTekst);
       partnerRegels = ['Gezamenlijk saldo inkomsten eigen woning: ' + euro(saldoTotaal),
+        (leningP > 0 ? 'Lening partner: ' + euro(leningP) + ', waarvan eigenwoningschuld box 1 ' + euro(ewsPartner) + ' (bestaand ' + euro(ewsPartner > 0 ? bestaandP : 0) + ', nieuw ' + euro(ewsPartner > 0 ? nieuwP : 0) + ') en box 3 ' + euro(box3P) : ''),
         'Eigenwoningforfait partner: ' + euro(ewfP), 'Aftrekbare rente partner: ' + euro(renteP)].concat(partnerRegels);
     }
 
@@ -1477,6 +1512,16 @@ footer p{margin:0 0 8px}
     }
     if (eigenBestaand + partnerRuimte > ews && eigenBestaand > 0) {
       meldingen.push('De beschikbare ruimte onder het overgangsrecht (' + euro(eigenBestaand + partnerRuimte) + ') is groter dan de eigenwoningschuld. Het meerdere gaat verloren tenzij het binnen het kalenderjaar opnieuw wordt benut.');
+    }
+    if (staat.partner && box3P > 0 && !statusVerlopen) {
+      var redenen = [];
+      if (kostenP <= 0) redenen.push('de partner heeft volgens kaart 15 geen aandeel in de woning, zodat diens lening geen schuld in verband met een eigen woning is');
+      else if (leningP > maxP) redenen.push('de lening is ' + euro(leningP - maxP) + ' hoger dan de kosten van het deel van de partner' + (ewrPE > 0 ? ' na aftrek van de eigenwoningreserve' : ''));
+      if (geenAflosP > 0) redenen.push(euro(geenAflosP) + ' valt onder het nieuwe recht en wordt niet ten minste annuïtair afgelost');
+      meldingen.push('Van de lening van de partner kwalificeert ' + euro(box3P) + ' niet als eigenwoningschuld en valt in box 3: ' + redenen.join('; ') + '. De rente daarover is niet meegenomen in het gezamenlijke saldo.');
+    }
+    if (staat.partner && leningP > 0 && ewrRest > 0) {
+      meldingen.push('De belastingplichtige houdt een eigenwoningreserve van ' + euro(ewrRest) + ' over. Woonden de partners eerder samen in de verkochte woning, dan verlaagt die reserve ook de eigenwoningschuld van de partner (art. 3.119a lid 4); dat is hier niet doorgerekend.');
     }
     if (dubbeleVerlaging) {
       meldingen.push('Zowel het eigendomsaandeel (' + pctWoning + '%) als de toedeling van het saldo (' + pctToedeling + '%) staat onder 100%. Die werken na elkaar, zodat ' + (pctWoning * pctToedeling / 100) + '% van het saldo overblijft. Bedoel je een gezamenlijke woning waarbij het saldo volledig aan één partner wordt toegedeeld, zet de toedeling dan op 100%.');
